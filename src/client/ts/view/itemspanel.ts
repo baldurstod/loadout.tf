@@ -534,7 +534,7 @@ export class ItemsPanel extends DynamicPanel {
 
 		let row = 0;
 		let column = 0;
-		for (const [id, item] of items) {
+		for (const [id, style, item] of items) {
 			let htmlItem = this.#htmlItems.get(id);
 			if (htmlItem) {
 				//this.#htmlItemsContainer?.append(htmlItem);
@@ -566,7 +566,7 @@ export class ItemsPanel extends DynamicPanel {
 				htmlItem?.classList.add('item-selected');
 			} else {
 				htmlItem?.classList.remove('item-selected');
-				if (conflictingItems.has(id)) {
+				if (conflictingItems.has(id, style)) {
 					htmlItem?.classList.add('conflicting');
 				}
 			}

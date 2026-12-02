@@ -1,3 +1,4 @@
+import { Map2 } from 'harmony-utils';
 import { Tf2Character, Tf2Effect, Tf2EffectTemplate, Tf2EffectType, Tf2ItemManager, Tf2ItemTemplate } from 'loadout';
 
 export class Items {
@@ -9,7 +10,7 @@ export class Items {
 		return Tf2ItemManager.setLang(lang);
 	}
 
-	getItems(): Map<string, Tf2ItemTemplate> {
+	getItems(): Map2<string, number, Tf2ItemTemplate> {
 		return Tf2ItemManager.getItems();
 	}
 
@@ -29,7 +30,7 @@ export class Items {
 		return Tf2ItemManager.getEffectTemplateBySystem(system);
 	}
 
-	getFilteredItems(excluded: { e: number; }): [Map<string, Tf2ItemTemplate>, Map<string, Tf2ItemTemplate>] {
+	getFilteredItems(excluded: { e: number; }): [Map2<string, number, Tf2ItemTemplate>, Map2<string, number, Tf2ItemTemplate>] {
 		return Tf2ItemManager.getFilteredItems(excluded);
 	}
 
