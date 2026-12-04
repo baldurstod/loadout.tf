@@ -26,6 +26,9 @@ export class CharacterSelector extends StaticPanel {
 		this.#htmlInfectedsSelectorPanel = createElement('div', { class: 'infecteds', parent: this.getShadowRoot(), });
 
 		for (const [tf2Class, character] of Tf2CharactersList) {
+			if (tf2Class === Tf2Class.None) {
+				continue;
+			}
 			switch (character.type) {
 				case 'human':
 					this.#htmlCharacterSelectorPanel.append(this.#createMiniIcon(tf2Class, character));
