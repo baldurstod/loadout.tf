@@ -245,18 +245,63 @@
 			"default": "#FFFFFFFF"
 		},
 		{
-			"name": "app.items.sort.ascending",
-			"type": "boolean",
-			"default": true
+			"name": "app.items.sort.direction.tf2",
+			"type": "list",
+			"default": "ascending",
+			"datalist": [
+				"ascending",
+				"descending"
+			]
 		},
 		{
-			"name": "app.items.sort.type",
+			"name": "app.items.sort.direction.tf2workshop",
+			"type": "list",
+			"default": "descending",
+			"datalist": [
+				"ascending",
+				"descending"
+			]
+		},
+		{
+			"name": "app.items.sort.direction.sfmworkshop",
+			"type": "list",
+			"default": "descending",
+			"datalist": [
+				"ascending",
+				"descending"
+			]
+		},
+		{
+			"name": "app.items.sort.field.tf2",
 			"type": "list",
 			"default": "index",
 			"datalist": [
 				"index",
 				"name",
 				"slot"
+			]
+		},
+		{
+			"name": "app.items.sort.field.tf2workshop",
+			"type": "list",
+			"default": "index",
+			"datalist": [
+				"index",
+				"name",
+				"slot"
+			]
+		},
+		{
+			"name": "app.items.sort.field.sfmworkshop",
+			"type": "list",
+			"default": "updated",
+			"datalist": [
+				"index",
+				"name",
+				"subscriptions",
+				"updated",
+				"created",
+				"random"
 			]
 		},
 		{
@@ -327,24 +372,6 @@
 				"Hand-held",
 				"Indoor"
 			]
-		},
-		{
-			"name": "app.items.sfm.sort.field",
-			"type": "list",
-			"default": "updated",
-			"datalist": [
-				"index",
-				"name",
-				"subscriptions",
-				"updated",
-				"created",
-				"random"
-			]
-		},
-		{
-			"name": "app.items.sfm.sort.ascending",
-			"type": "boolean",
-			"default": false
 		},
 		{
 			"name": "app.items.filter.restoretext",

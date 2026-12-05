@@ -1,8 +1,8 @@
 import { Repository } from 'harmony-3d';
-import { OptionsManager, OptionsManagerEvent, OptionsManagerEvents, ShortcutHandler } from 'harmony-browser-utils';
+import { OptionsManager, OptionsManagerEvent, OptionsManagerEvents, OptionValue, ShortcutHandler } from 'harmony-browser-utils';
 import { sortAlphabeticalReverseSVG, sortAlphabeticalSVG } from 'harmony-svg';
 import { createElement, defineHarmonyRadio, defineHarmonySwitch, defineHarmonyToggleButton, display, HarmonySwitchChange, hide, HTMLHarmonyRadioElement, HTMLHarmonySwitchElement, HTMLHarmonyToggleButtonElement, I18n, show, toggle } from 'harmony-ui';
-import { Tf2CharacterManager, Tf2Class, Tf2Item, Tf2ItemManager, Tf2ItemTemplate, Tf2LoadoutController } from 'loadout';
+import { SortDirection, SortField, Tf2CharacterManager, Tf2Class, Tf2Item, Tf2ItemManager, Tf2ItemSortDirection, Tf2ItemSource, Tf2ItemTemplate, Tf2LoadoutController } from 'loadout';
 import itemCSS from '../../css/item.css';
 import itemPanelCSS from '../../css/itempanel.css';
 import { inventoryPath } from '../constants';
@@ -41,6 +41,9 @@ export class ItemsPanel extends DynamicPanel {
 	#updatingPresets = false;
 	#htmlItems = new Map<string, ItemManagerItem>();
 	#htmlCollapsableFiltersContainer?: HTMLElement;
+	#htmlSortDirection?: HTMLHarmonyToggleButtonElement;
+	#htmlSource?: HTMLHarmonyRadioElement;
+	#source: Tf2ItemSource = 'tf2';
 
 	constructor() {
 		super(Panel.Items, [itemPanelCSS, itemCSS]);
@@ -97,8 +100,6 @@ export class ItemsPanel extends DynamicPanel {
 		let htmlSfmSortType: HTMLSelectElement;
 		let htmlSfmUniverse: HTMLSelectElement;
 		let htmlSfmModel: HTMLSelectElement;
-		let htmlSortDirection: HTMLHarmonyToggleButtonElement;
-		let htmlSfmSortDirection: HTMLHarmonyToggleButtonElement;
 		let htmlShowWarpaintable: HTMLHarmonySwitchElement;
 		let htmlCollapsableFiltersButton: HTMLHarmonySwitchElement;
 
@@ -109,7 +110,7 @@ export class ItemsPanel extends DynamicPanel {
 				createElement('div', {
 					class: 'filter-misc-container',
 					childs: [
-						createElement('harmony-radio', {
+						this.#htmlSource = createElement('harmony-radio', {
 							childs: [
 								createElement('button', { 'i18n': '#items', value: 'items', attributes: { selected: '' } }),
 								createElement('button', {
@@ -128,6 +129,12 @@ export class ItemsPanel extends DynamicPanel {
 									$change: (event: CustomEvent) => Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.SfmWorkshop, value: event.detail.state } }),
 								}),
 							],
+							$change: (event: CustomEvent) => {
+								const sources: Record<string, Tf2ItemSource> = { items: 'tf2', tournament: 'tf2', workshop: 'tf2workshop', sfm_workshop: 'sfmworkshop' };
+								if (event.detail.state) {
+									this.#setSource(sources[event.detail.value]!);
+								}
+							},
 						}),
 						htmlTypeRadio = createElement('harmony-radio', {
 							class: 'no-sfm-filter',
@@ -260,7 +267,7 @@ export class ItemsPanel extends DynamicPanel {
 										createElement('option', { i18n: '#slot', value: 'slot' }),
 									],
 									$change: (event: Event) => {
-										OptionsManager.setItem('app.items.sort.type', (event.target as HTMLSelectElement).value);
+										OptionsManager.setItem('app.items.sort.field.tf2', (event.target as HTMLSelectElement).value);
 									},
 								}) as HTMLSelectElement,
 								htmlSfmSortType = createElement('select', {
@@ -275,7 +282,7 @@ export class ItemsPanel extends DynamicPanel {
 										createElement('option', { i18n: '#random', value: 'random' }),
 									],
 									$change: (event: Event) => {
-										OptionsManager.setItem('app.items.sfm.sort.field', (event.target as HTMLSelectElement).value);
+										OptionsManager.setItem('app.items.sort.field.sfmworkshop', (event.target as HTMLSelectElement).value);
 									},
 								}) as HTMLSelectElement,
 								htmlSfmUniverse = createElement('select', {
@@ -296,8 +303,8 @@ export class ItemsPanel extends DynamicPanel {
 									class: 'capitalize no-sfm-filter',
 									$change: (event: Event) => OptionsManager.setItem('app.items.filter.collection', (event.target as HTMLSelectElement).value),
 								}) as HTMLSelectElement,
-								htmlSortDirection = createElement('harmony-toggle-button', {
-									class: 'no-sfm-filter',
+								this.#htmlSortDirection = createElement('harmony-toggle-button', {
+									//class: 'no-sfm-filter',
 									childs: [
 										createElement('div', {
 											slot: 'on',
@@ -308,25 +315,8 @@ export class ItemsPanel extends DynamicPanel {
 											innerHTML: sortAlphabeticalReverseSVG,
 										}),
 									],
-									$change: (event: Event) => {
-										OptionsManager.setItem('app.items.sort.ascending', (event.target as HTMLHarmonyToggleButtonElement).state);
-									},
-								}) as HTMLHarmonyToggleButtonElement,
-								htmlSfmSortDirection = createElement('harmony-toggle-button', {
-									class: 'sfm-filter',
-									hidden: true,
-									childs: [
-										createElement('div', {
-											slot: 'on',
-											innerHTML: sortAlphabeticalSVG,
-										}),
-										createElement('div', {
-											slot: 'off',
-											innerHTML: sortAlphabeticalReverseSVG,
-										}),
-									],
-									$change: (event: Event) => OptionsManager.setItem('app.items.sfm.sort.ascending', (event.target as HTMLHarmonyToggleButtonElement).state),
-								}) as HTMLHarmonyToggleButtonElement,
+									$change: (event: Event) => OptionsManager.setItem('app.items.sort.direction.' + this.#source, (event.target as HTMLHarmonyToggleButtonElement).state ? 'ascending' : 'descending'),
+								}),
 							]
 						}),
 					],
@@ -449,11 +439,10 @@ export class ItemsPanel extends DynamicPanel {
 
 		OptionsManagerEvents.addEventListener('app.items.filter.filterallclass', (event: Event) => { const value = (event as CustomEvent<OptionsManagerEvent<boolean | undefined>>).detail.value; htmlSwitchFilterPerClass.state = value; /*this.#applyFilter();*/ });
 
-		//OptionsManagerEvents.addEventListener('app.items.sort.type', (event: Event) => this.#htmlSortType!.value = (event as CustomEvent<OptionsManagerEvent<string>>).detail.value as string);
-		OptionsManagerEvents.addEventListener('app.items.sort.type', (event: Event) => {
-			const sortType = (event as CustomEvent<OptionsManagerEvent<string>>).detail.value;
-			htmlSortType.value = sortType;
-			Tf2LoadoutController.dispatchEvent('setitemsorttype', { detail: sortType });
+		OptionsManagerEvents.addEventListener('app.items.sort.field.tf2', (event: Event) => {
+			const sortField = (event as CustomEvent<OptionsManagerEvent<string>>).detail.value as SortField;
+			htmlSortType.value = sortField;
+			Tf2LoadoutController.dispatchEvent('setitemsortfield', { detail: { source: 'tf2', field: sortField } });
 			this.#refreshItems();
 		});
 
@@ -469,10 +458,10 @@ export class ItemsPanel extends DynamicPanel {
 			this.#refreshItems();
 		});
 
-		OptionsManagerEvents.addEventListener('app.items.sfm.sort.field', (event: Event) => {
-			const sortType = (event as CustomEvent<OptionsManagerEvent<string>>).detail.value;
-			htmlSfmSortType.value = sortType;
-			Tf2LoadoutController.dispatchEvent('setsfmsortfield', { detail: sortType });
+		OptionsManagerEvents.addEventListener('app.items.sort.field.sfmworkshop', (event: Event) => {
+			const sortField = (event as CustomEvent<OptionsManagerEvent<string>>).detail.value as SortField;
+			htmlSfmSortType.value = sortField;
+			Tf2LoadoutController.dispatchEvent('setitemsortfield', { detail: { source: 'sfmworkshop', field: sortField } });
 			this.#refreshItems();
 		});
 
@@ -483,19 +472,19 @@ export class ItemsPanel extends DynamicPanel {
 		});
 		OptionsManagerEvents.addEventListener('app.items.filter.collection.sort.type', () => this.#refreshItems());
 
-		OptionsManagerEvents.addEventListener('app.items.sort.ascending', (event: Event) => {
-			const ascending = (event as CustomEvent).detail.value;
-			htmlSortDirection.state = ascending;
-			Tf2LoadoutController.dispatchEvent('setitemsortascending', { detail: ascending });
-			this.#refreshItems();
-		});
+		const func = (event: CustomEvent<OptionsManagerEvent<OptionValue>>): void => {
+			const source = event.detail.wildcard as Tf2ItemSource;
+			const direction = event.detail.value as SortDirection;
+			const ascending = direction === 'ascending';
 
-		OptionsManagerEvents.addEventListener('app.items.sfm.sort.ascending', (event: Event) => {
-			const ascending = (event as CustomEvent).detail.value;
-			htmlSfmSortDirection.state = ascending;
-			Tf2LoadoutController.dispatchEvent('setsfmitemsortascending', { detail: ascending });
+			if (source === this.#source) {
+				this.#htmlSortDirection!.state = ascending;
+			}
+
+			Tf2LoadoutController.dispatchEvent('setitemsortdirection', { detail: { source, direction } as Tf2ItemSortDirection });
 			this.#refreshItems();
-		});
+		}
+		OptionsManagerEvents.addEventListener('app.items.sort.direction.*', func);
 
 		//OptionsManagerEvents.addEventListener('app.items.warpaints.sort.type', (event: Event) => this.#htmlWarpaintsSortType.value = (event as CustomEvent<OptionsManagerEvent<string>>).detail.value);
 		//OptionsManagerEvents.addEventListener('app.items.warpaints.sort.ascending', (event: Event) => this.#htmlWarpaintsSortDirection.state = ascending);
@@ -782,5 +771,10 @@ export class ItemsPanel extends DynamicPanel {
 				item.remove();
 			}
 		}
+	}
+
+	#setSource(source: Tf2ItemSource): void {
+		this.#source = source;
+		this.#htmlSortDirection!.state = OptionsManager.getItem('app.items.sort.direction.' + source) == 'ascending';
 	}
 }
