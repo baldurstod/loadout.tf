@@ -56,7 +56,7 @@ class Application {
 	#zipEntries = new Map<string, Blob>();
 	#fetchRedirect = new Map<string, string>();
 	#speech = new LoadoutSpeech();
-	#tf2WebRepository = new WebRepository('tf2', TF2_REPOSITORY, true);
+	#tf2WebRepository = new WebRepository('tf2', TF2_REPOSITORY);
 
 	static {
 		I18n.setOptions({ translations: [english as I18nTranslation] });
@@ -233,10 +233,10 @@ class Application {
 
 	#iniRepositories(): void {
 		Repositories.addRepository(new MergeRepository('tf2', this.#tf2WebRepository));
-		Repositories.addRepository(new WebRepository('dota2', DOTA2_REPOSITORY, true));
-		Repositories.addRepository(new WebRepository('hla', ALYX_REPOSITORY, true));
-		Repositories.addRepository(new WebRepository('cs2', CSGO_REPOSITORY, true));
-		Repositories.addRepository(new WebRepository('deadlock', DEADLOCK_REPOSITORY, true));
+		Repositories.addRepository(new WebRepository('dota2', DOTA2_REPOSITORY));
+		Repositories.addRepository(new WebRepository('hla', ALYX_REPOSITORY));
+		Repositories.addRepository(new WebRepository('cs2', CSGO_REPOSITORY));
+		Repositories.addRepository(new WebRepository('deadlock', DEADLOCK_REPOSITORY));
 
 		Source1ModelManager.loadManifest('tf2');
 		Source1ParticleControler.loadManifest('tf2');
