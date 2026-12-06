@@ -14,6 +14,7 @@ export enum ControllerEvent {
 	TogglePanel = 'togglepanel',
 	ShareLoadout = 'shareloadout',
 	SavePicture = 'savepicture',
+	CropPicture = 'croppicture',
 	CopyPicture = 'copypicture',
 	ExportSfm = 'exportsfm',
 	ExportFbx = 'exportfbx',
@@ -68,6 +69,8 @@ export enum ControllerEvent {
 	DeleteCache = 'deletecache',
 	SetTitleModified = 'settitlemodified',
 	SceneExplorerVisible = 'sceneexplorervisible',
+	ShowUi = 'showui',
+	HideUi = 'hideui',
 }
 
 export type SetBackgroundType = {

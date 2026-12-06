@@ -1,7 +1,9 @@
 import { CanvasAttributes, CanvasLayout, CanvasView, Composer, CrosshatchPass, FullScreenQuad, GrainPass, Graphics, GraphicsEvents, MeshFlatMaterial, OldMoviePass, OrbitGizmo, PalettePass, PixelatePass, RenderPass, SaturatePass, setCustomIncludeSource, ShaderManager, ShaderToyMaterial, ShaderType, SketchPass, TextureManager, WebGLStats } from 'harmony-3d';
-import { addNotificationI18n, NotificationType, OptionsManager, OptionsManagerEvent, OptionsManagerEvents, ShortcutHandler, writeBlobToClipboard } from 'harmony-browser-utils';
+import { CropTool, CropToolSizeEvent, CropToolToolbarEvent } from 'harmony-3d-utils';
+import { addNotificationI18n, NotificationType, OptionsManager, OptionsManagerEvent, OptionsManagerEvents, saveFile, ShortcutHandler, writeBlobToClipboard } from 'harmony-browser-utils';
+import { cancelSVG, contentCopySVG, saveSVG } from 'harmony-svg';
 import { JSONObject } from 'harmony-types';
-import { createElement, createShadowRoot, display } from 'harmony-ui';
+import { createElement, createShadowRoot, display, txtToSVGImageElement } from 'harmony-ui';
 import viewerCSS from '../../css/viewer.css';
 import { LOADOUT_LAYOUT, MAIN_CANVAS, RECORDER_DEFAULT_FILENAME, SHADERTOY_DIRECTORY } from '../constants';
 import { Controller, ControllerEvent, SetBackgroundType } from '../controller';
@@ -9,6 +11,8 @@ import { BackgroundType } from '../enums';
 import { weaponLayout } from '../loadout/comparewarpaints';
 import { loadoutColorBackground, loadoutScene, orbitCamera, orbitCameraControl } from '../loadout/scene';
 import { getShaderToy } from '../utils/shadertoy';
+
+const PICTURE_NAME =  'loadout.png';
 
 export class Viewer {
 	#shadowRoot?: ShadowRoot;
@@ -30,8 +34,25 @@ export class Viewer {
 	#recording = false;
 	#showFps = false;
 	#orbitGizmo = new OrbitGizmo();
+	#cropTool: CropTool;
 
 	constructor() {
+		this.#cropTool = new CropTool({
+			buttons: [
+				{
+					action: 'save',
+					content: txtToSVGImageElement(saveSVG)!,
+				},
+				{
+					action: 'copy',
+					content: txtToSVGImageElement(contentCopySVG)!,
+				},
+				{
+					action: 'cancel',
+					content: txtToSVGImageElement(cancelSVG)!,
+				},
+			]
+		});
 		this.#initPostProcessing();
 		this.#initListeners();
 		//this.#orbitControl = new OrbitControl(loadoutCamera);
@@ -60,6 +81,11 @@ export class Viewer {
 			autoResize: true,
 			useLayout: LOADOUT_LAYOUT,
 		});
+
+		this.#cropTool.setCanvas(this.#mainCanvas!.canvas);
+		this.#cropTool.addEventListener('cancel', () => this.#cropPictureCancel());
+		this.#cropTool.addEventListener('enter', event => this.#cropPictureToClipBoard(event.detail));
+		this.#cropTool.addEventListener('toolbarclick', event => this.#cropPictureToolbar(event.detail));
 
 		if (this.#mainCanvas) {
 			this.#htmlCanvas = this.#mainCanvas.canvas;
@@ -112,6 +138,7 @@ export class Viewer {
 		});
 
 		Controller.addEventListener(ControllerEvent.SavePicture, () => { void this.#savePicture() });
+		Controller.addEventListener(ControllerEvent.CropPicture, () => { void this.#cropPicture() });
 		Controller.addEventListener(ControllerEvent.CopyPicture, () => { void this.#copyPicture() });
 
 		Controller.addEventListener(ControllerEvent.UseLayout, (event: Event) => this.#useLayout((event as CustomEvent<string>).detail));
@@ -349,14 +376,77 @@ export class Viewer {
 	async #savePicture(): Promise<void> {
 		const value = this.#getPictureSize();
 		this.#showHighLights(false);
-		await Graphics.exportCanvas(MAIN_CANVAS, 'loadout.png', value?.w, value?.h);
+		await Graphics.exportCanvas(MAIN_CANVAS, PICTURE_NAME, value?.w, value?.h);
 		this.#showHighLights(true);
 	}
 
-	async #copyPicture(): Promise<void> {
+	async #cropPicture(): Promise<void> {
+		this.#cropTool.display();
+		Controller.dispatchEvent(ControllerEvent.HideUi);
+	}
+
+	#finishCropPicture(): void {
+		Controller.dispatchEvent(ControllerEvent.ShowUi);
+		this.#cropTool.hide();
+	}
+
+	async #cropPictureCancel(): Promise<void> {
+		this.#finishCropPicture();
+	}
+
+	async #cropPictureToBlob(detail: CropToolSizeEvent): Promise<Blob | null> {
+		this.#showHighLights(false);
+		const blob = await Graphics.exportCanvasToBlob(MAIN_CANVAS, {
+			top: detail.top,
+			left: detail.left,
+			width: detail.width,
+			height: detail.height,
+		});
+		this.#showHighLights(true);
+		return blob;
+	}
+
+	async #cropPictureToClipBoard(detail: CropToolSizeEvent): Promise<void> {
+		this.#finishCropPicture();
+		const blob = await this.#cropPictureToBlob(detail);
+		if (blob) {
+			const err = await writeBlobToClipboard(blob);
+			if (err === null) {
+				addNotificationI18n('#picture_copied_to_clipboard', NotificationType.Success, 3);
+			}
+		}
+	}
+
+	async #cropPictureToFile(detail: CropToolSizeEvent): Promise<void> {
+		this.#finishCropPicture();
+		const blob = await this.#cropPictureToBlob(detail);
+		if (blob) {
+			saveFile(new File([blob], PICTURE_NAME));
+		}
+	}
+
+	async #cropPictureToolbar(detail: CropToolToolbarEvent): Promise<void> {
+		this.#finishCropPicture();
+		console.log(detail);
+		switch (detail.action) {
+			case 'save':
+				this.#cropPictureToFile(detail);
+				break;
+			case 'copy':
+				this.#cropPictureToClipBoard(detail);
+				break;
+		}
+	}
+
+	async #copyPicture(top?: number, left?: number, width?: number, height?: number): Promise<void> {
 		const value = this.#getPictureSize();
 		this.#showHighLights(false);
-		const blob = await Graphics.exportCanvasToBlob(MAIN_CANVAS, { width: value?.w, height: value?.h });
+		const blob = await Graphics.exportCanvasToBlob(MAIN_CANVAS, {
+			top,
+			left,
+			width,
+			height,
+		});
 		if (blob) {
 			const err = await writeBlobToClipboard(blob);
 			if (err === null) {
