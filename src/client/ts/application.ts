@@ -14,7 +14,7 @@ import english from '../json/i18n/english.json';
 import optionsmanager from '../json/optionsmanager.json';
 import { HAS_ADVERTISEMENT, PATREON_IS_LOGGED, PATREON_POWERUSER, PRODUCTION, TESTING } from './bundleoptions';
 import { ALYX_REPOSITORY, BROADCAST_CHANNEL_NAME, CSGO_REPOSITORY, DEADLOCK_REPOSITORY, DOTA2_REPOSITORY, SCOUT_BLUE_PANTS_DEST, SCOUT_BLUE_PANTS_ORIGIN, SHARE_LOADOUT_URL, TF2_GROUP_URL, TF2_REPOSITORY, TF2_WARPAINT_DEFINITIONS_URL, TF2_WARPAINT_ENGLISH_URL } from './constants';
-import { Controller, ControllerEvent, ShowBadge } from './controller';
+import { Controller, ShowBadge } from './controller';
 import { Panel } from './enums';
 import { importFile, restoreFiles } from './fileimporter';
 import { GOOGLE_ANALYTICS_ID } from './googleconstants';
@@ -156,7 +156,7 @@ class Application {
 			}
 		});
 
-		Controller.addEventListener(ControllerEvent.SetAnimSpeed, (event: Event) => {
+		Controller.addEventListener('setanimspeed', (event: Event) => {
 			const speed = (event as CustomEvent<number>).detail;
 
 			Graphics.speed = speed;
@@ -170,32 +170,32 @@ class Application {
 			this.#updatedocumentStyleSheet();
 		});
 
-		Controller.addEventListener(ControllerEvent.ToggleOptionsManager, () => OptionsManager.showOptionsManager());
+		Controller.addEventListener('toggleoptionsmanager', () => OptionsManager.showOptionsManager());
 
-		Controller.addEventListener(ControllerEvent.SelectCharacter, (event: Event) => {
+		Controller.addEventListener('selectcharacter', (event: Event) => {
 			const tf2Class = (event as CustomEvent<Tf2Class>).detail;
 
 			void Tf2CharacterManager.selectCharacter(tf2Class, loadoutScene);
 		});
 
-		Controller.addEventListener(ControllerEvent.SelectCamera, (event: Event) => setActiveCamera((event as CustomEvent<CameraType>).detail));
-		Controller.addEventListener(ControllerEvent.ResetCamera, () => this.#resetCamera());
+		Controller.addEventListener('selectcamera', (event: Event) => setActiveCamera((event as CustomEvent<CameraType>).detail));
+		Controller.addEventListener('resetcamera', () => this.#resetCamera());
 
-		Controller.addEventListener(ControllerEvent.ShowCompetitiveStage, (event: Event) => { void this.#showCompetitiveStage((event as CustomEvent<boolean>).detail); return; });
+		Controller.addEventListener('showcompetitivestage', (event: Event) => { void this.#showCompetitiveStage((event as CustomEvent<boolean>).detail); return; });
 
-		Controller.addEventListener(ControllerEvent.ShowBadge, (event: Event) => { void Loadout.showBadge((event as CustomEvent<ShowBadge>).detail.level, (event as CustomEvent<ShowBadge>).detail.tier); return; });
+		Controller.addEventListener('showbadge', (event: Event) => { void Loadout.showBadge((event as CustomEvent<ShowBadge>).detail.level, (event as CustomEvent<ShowBadge>).detail.tier); return; });
 
-		Controller.addEventListener(ControllerEvent.InitWarpaints, () => { void this.#initWarpaints(); return; });
+		Controller.addEventListener('initwarpaints', () => { void this.#initWarpaints(); return; });
 
-		Controller.addEventListener(ControllerEvent.ShowAboutNotification, () => this.#showAboutLayer());
-		Controller.addEventListener(ControllerEvent.ShowBugNotification, () => this.#showBugNotification());
-		Controller.addEventListener(ControllerEvent.PatreonClick, () => { this.#handlePatreonClick() });
-		Controller.addEventListener(ControllerEvent.ExportFbx, () => { void this.#exportToFBX() });
-		Controller.addEventListener(ControllerEvent.Export3d, (event: Event) => { void this.#export3D((event as CustomEvent<boolean>).detail) });
-		Controller.addEventListener(ControllerEvent.ExportSfm, () => { void this.#exportSfm() });
-		Controller.addEventListener(ControllerEvent.ShareLoadout, () => { void this.#shareLoadout() });
+		Controller.addEventListener('showaboutnotification', () => this.#showAboutLayer());
+		Controller.addEventListener('showbugnotification', () => this.#showBugNotification());
+		Controller.addEventListener('patreonclick', () => { this.#handlePatreonClick() });
+		Controller.addEventListener('exportfbx', () => { void this.#exportToFBX() });
+		Controller.addEventListener('export3d', (event: Event) => { void this.#export3D((event as CustomEvent<boolean>).detail) });
+		Controller.addEventListener('exportsfm', () => { void this.#exportSfm() });
+		Controller.addEventListener('shareloadout', () => { void this.#shareLoadout() });
 
-		Controller.addEventListener(ControllerEvent.ImportFiles, (event: Event) => { void this.#importFiles((event as CustomEvent<File[]>).detail) });
+		Controller.addEventListener('importfiles', (event: Event) => { void this.#importFiles((event as CustomEvent<File[]>).detail) });
 		Tf2LoadoutController.addEventListener('activatemeettheteammap', () => {
 			lightsContainer.setVisible(false);
 			mapLightsContainer.setVisible(true && (!OptionsManager.getItem('app.lights.usecustomlights')));
@@ -203,11 +203,11 @@ class Application {
 		});
 
 		// eslint-disable-next-line @typescript-eslint/no-misused-promises
-		Controller.addEventListener(ControllerEvent.DeleteCache, () => this.#tf2WebRepository.purge());
+		Controller.addEventListener('deletecache', () => this.#tf2WebRepository.purge());
 
-		Controller.addEventListener(ControllerEvent.SetTitleModified, (event: Event) => this.#setTitleModified((event as CustomEvent<boolean>).detail));
+		Controller.addEventListener('settitlemodified', (event: Event) => this.#setTitleModified((event as CustomEvent<boolean>).detail));
 
-		Controller.addEventListener(ControllerEvent.TogglePanel, event => {
+		Controller.addEventListener('togglepanel', event => {
 			if ((event as CustomEvent<Panel>).detail == Panel.Items || (event as CustomEvent<Panel>).detail == Panel.Effects) {
 				Tf2LoadoutController.dispatchEvent('inititems');
 			}
@@ -521,9 +521,9 @@ class Application {
 	async #initShortcuts(): Promise<void> {
 		ShortcutHandler.setShortcuts('loadout,3dview,scene-explorer', await OptionsManager.getOptionsPerType('shortcut') as Map<string, string>);
 		ShortcutHandler.addEventListener('app.shortcuts.currentcamera.reset', () => this.#resetCamera());
-		ShortcutHandler.addEventListener('app.shortcuts.itemlist.open', () => Controller.dispatchEvent<Panel>(ControllerEvent.TogglePanel, { detail: Panel.Items }));
-		ShortcutHandler.addEventListener('app.shortcuts.picture', () => Controller.dispatchEvent(ControllerEvent.SavePicture));
-		ShortcutHandler.addEventListener('app.shortcuts.copypicture', () => Controller.dispatchEvent(ControllerEvent.CopyPicture));
+		ShortcutHandler.addEventListener('app.shortcuts.itemlist.open', () => Controller.dispatchEvent('togglepanel', { detail: Panel.Items }));
+		ShortcutHandler.addEventListener('app.shortcuts.picture', () => Controller.dispatchEvent('savepicture'));
+		ShortcutHandler.addEventListener('app.shortcuts.copypicture', () => Controller.dispatchEvent('copypicture'));
 		//ShortcutHandler.addEventListener('app.shortcuts.warpaints.openeditor', () => this.#toggleWarpaintEditor());
 	}
 
@@ -789,7 +789,7 @@ class Application {
 
 		await this.#initWarpaintsPromise;
 
-		Controller.dispatchEvent<void>(ControllerEvent.WarpaintsLoaded);
+		Controller.dispatchEvent('warpaintsloaded');
 	}
 
 	#setPolarRotation(polarRotation: boolean): void {

@@ -8,7 +8,7 @@ import { createElement, createShadowRoot, display, txtToSVGImageElement } from '
 import { Tf2CharacterManager } from 'loadout';
 import viewerCSS from '../../css/viewer.css';
 import { LOADOUT_LAYOUT, MAIN_CANVAS, RECORDER_DEFAULT_FILENAME, SHADERTOY_DIRECTORY } from '../constants';
-import { Controller, ControllerEvent, SetBackgroundType } from '../controller';
+import { Controller, SetBackgroundType } from '../controller';
 import { BackgroundType } from '../enums';
 import { weaponLayout } from '../loadout/comparewarpaints';
 import { loadoutColorBackground, loadoutScene, orbitCamera, orbitCameraControl } from '../loadout/scene';
@@ -109,7 +109,7 @@ export class Viewer {
 	}
 
 	#initListeners(): void {
-		Controller.addEventListener(ControllerEvent.SetBackgroundType, (event: Event) => {
+		Controller.addEventListener('setbackgroundtype', (event: Event) => {
 			const type = (event as CustomEvent<SetBackgroundType>).detail.type;
 			const param = (event as CustomEvent<SetBackgroundType>).detail.param;
 
@@ -135,17 +135,17 @@ export class Viewer {
 			}
 		});
 
-		Controller.addEventListener(ControllerEvent.ToggleVideo, (event: Event) => {
+		Controller.addEventListener('togglevideo', (event: Event) => {
 			this.#toggleVideo((event as CustomEvent<boolean>).detail);
 		});
 
-		Controller.addEventListener(ControllerEvent.SavePicture, () => { void this.#savePicture() });
-		Controller.addEventListener(ControllerEvent.CropPicture, () => { void this.#cropPicture() });
-		Controller.addEventListener(ControllerEvent.CopyPicture, () => { void this.#copyPicture() });
+		Controller.addEventListener('savepicture', () => { void this.#savePicture() });
+		Controller.addEventListener('croppicture', () => { void this.#cropPicture() });
+		Controller.addEventListener('copypicture', () => { void this.#copyPicture() });
 
-		Controller.addEventListener(ControllerEvent.UseLayout, (event: Event) => this.#useLayout((event as CustomEvent<string>).detail));
+		Controller.addEventListener('uselayout', (event: Event) => this.#useLayout((event as CustomEvent<string>).detail));
 
-		Controller.addEventListener(ControllerEvent.SceneExplorerVisible, (event: Event) => {
+		Controller.addEventListener('sceneexplorervisible', (event: Event) => {
 			display(this.#orbitGizmo.getHtmlElement(), (event as CustomEvent<boolean>).detail);
 		});
 
@@ -416,7 +416,9 @@ export class Viewer {
 			// Project the bounding box vertices in camera space and get the min/max position in that space
 			for (let i = 0; i < 8; i++) {
 				vec3.transformMat4(pos, coords[i]!, mat);
+				// Transform Y coord from camera space (Y up) to canvas space (Y down)
 				pos[1] = -pos[1];
+
 				if (pos[0] > maxX) {
 					maxX = pos[0];
 				}
@@ -454,11 +456,11 @@ export class Viewer {
 			width,
 			height,
 		});
-		Controller.dispatchEvent(ControllerEvent.HideUi);
+		Controller.dispatchEvent('hideui');
 	}
 
 	#finishCropPicture(): void {
-		Controller.dispatchEvent(ControllerEvent.ShowUi);
+		Controller.dispatchEvent('showui');
 		this.#cropTool.hide();
 	}
 

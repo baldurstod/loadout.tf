@@ -17,12 +17,12 @@ export class Loadout {
 	}
 
 	static #initListeners(): void {
-		Controller.addEventListener(ControllerEvent.ItemClicked, (event: Event) => { void this.#handleItemClicked((event as CustomEvent<Tf2ItemTemplate>).detail) });
-		Controller.addEventListener(ControllerEvent.EffectClicked, (event: Event) => { void this.#handleEffectClicked((event as CustomEvent<Tf2EffectTemplate>).detail) });
-		Controller.addEventListener(ControllerEvent.KillstreakClicked, (event: Event) => { void this.#handleKillstreakClicked((event as CustomEvent<KillstreakClicked>).detail.effect, (event as CustomEvent<KillstreakClicked>).detail.color) });
-		Controller.addEventListener(ControllerEvent.SetDecapitationLevel, (event: Event) => { void this.#handleSetDecapitationEffect((event as CustomEvent<number>).detail) });
-		Controller.addEventListener(ControllerEvent.TauntEffectClicked, (event: Event) => { void this.#handleTauntEffectClicked((event as CustomEvent<Tf2EffectTemplate | null>).detail) });
-		Controller.addEventListener(ControllerEvent.RemoveEffect, (event: Event) => this.#handleRemoveEffect((event as CustomEvent<Tf2Effect>).detail),);
+		Controller.addEventListener('itemclicked', (event: Event) => { void this.#handleItemClicked((event as CustomEvent<Tf2ItemTemplate>).detail) });
+		Controller.addEventListener('effectclicked', (event: Event) => { void this.#handleEffectClicked((event as CustomEvent<Tf2EffectTemplate>).detail) });
+		Controller.addEventListener('killstreakclicked', (event: Event) => { void this.#handleKillstreakClicked((event as CustomEvent<KillstreakClicked>).detail.effect, (event as CustomEvent<KillstreakClicked>).detail.color) });
+		Controller.addEventListener('setdecapitationlevel', (event: Event) => { void this.#handleSetDecapitationEffect((event as CustomEvent<number>).detail) });
+		Controller.addEventListener('taunteffectclicked', (event: Event) => { void this.#handleTauntEffectClicked((event as CustomEvent<Tf2EffectTemplate | null>).detail) });
+		Controller.addEventListener('removeeffect', (event: Event) => this.#handleRemoveEffect((event as CustomEvent<Tf2Effect>).detail),);
 	}
 
 	static async showBadge(level: number, tier: number): Promise<void> {
@@ -132,7 +132,7 @@ export class Loadout {
 
 		if (currentCharacter) {
 			const addedEffect = await currentCharacter?.addEffect(template);
-			Controller.dispatchEvent<Tf2Effect>(ControllerEvent.EffectAdded, { detail: addedEffect });
+			Controller.dispatchEvent('effectadded', { detail: addedEffect });
 		}
 	}
 
@@ -141,7 +141,7 @@ export class Loadout {
 
 		if (currentCharacter) {
 			currentCharacter?.removeEffect(effect);
-			Controller.dispatchEvent<Tf2Effect>(ControllerEvent.EffectRemoved, { detail: effect });
+			Controller.dispatchEvent('effectremoved', { detail: effect });
 		}
 	}
 
@@ -153,7 +153,7 @@ export class Loadout {
 
 			for (const addedEffect of addedEffects) {
 				if (addedEffect) {
-					Controller.dispatchEvent<Tf2Effect>(ControllerEvent.EffectAdded, { detail: addedEffect });
+					Controller.dispatchEvent('effectadded', { detail: addedEffect });
 				}
 			}
 		}
@@ -167,7 +167,7 @@ export class Loadout {
 
 			for (const addedEffect of addedEffects) {
 				if (addedEffect) {
-					Controller.dispatchEvent<Tf2Effect>(ControllerEvent.EffectAdded, { detail: addedEffect });
+					Controller.dispatchEvent('effectadded', { detail: addedEffect });
 				}
 			}
 		}
@@ -179,7 +179,7 @@ export class Loadout {
 		if (currentCharacter) {
 			const addedEffect = await currentCharacter?.setTauntEffect(template);
 			if (addedEffect) {
-				Controller.dispatchEvent<Tf2Effect>(ControllerEvent.EffectAdded, { detail: addedEffect });
+				Controller.dispatchEvent('effectadded', { detail: addedEffect });
 			}
 		}
 	}

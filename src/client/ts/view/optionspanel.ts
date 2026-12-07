@@ -10,7 +10,7 @@ import repositoryEntryCSS from '../../css/repositoryentry.css';
 import sceneExplorerCSS from '../../css/sceneexplorer.css';
 import { PATREON_IS_LOGGED, TESTING } from '../bundleoptions';
 import { SNIPPET_URL } from '../constants';
-import { Controller, ControllerEvent, SetBackgroundType, ShowBadge } from '../controller';
+import { Controller } from '../controller';
 import { BackgroundType, Panel } from '../enums';
 import { loadoutScene } from '../loadout/scene';
 import { SfmItemRepository } from '../repositories/sfmitemrepository';
@@ -48,7 +48,7 @@ export class OptionsPanel extends DynamicPanel {
 		hide(this.getShadowRoot());
 		this.#initListeners();
 		this.#initShaderOptions();
-		this.#scriptEditor.addEventListener('has-modified-script', (event: Event) => Controller.dispatchEvent<boolean>(ControllerEvent.SetTitleModified, { detail: (event as CustomEvent<boolean>).detail }));
+		this.#scriptEditor.addEventListener('has-modified-script', (event: Event) => Controller.dispatchEvent('settitlemodified', { detail: (event as CustomEvent<boolean>).detail }));
 	}
 
 	protected override initHTML(): void {
@@ -151,7 +151,7 @@ export class OptionsPanel extends DynamicPanel {
 		createElement('harmony-switch', {
 			parent: htmlMiscOptions,
 			'data-i18n': '#show_competitive_stage',
-			$change: (event: CustomEvent<HarmonySwitchChange>) => Controller.dispatchEvent<boolean>(ControllerEvent.ShowCompetitiveStage, { detail: event.detail.state }),
+			$change: (event: CustomEvent<HarmonySwitchChange>) => Controller.dispatchEvent('showcompetitivestage', { detail: event.detail.state as boolean }),
 		});
 
 		this.#htmlMuteSounds = createElement('harmony-switch', {
@@ -199,9 +199,9 @@ export class OptionsPanel extends DynamicPanel {
 			$change: (event: InputEvent) => {
 				(event.target as HTMLInputElement).blur();
 				//this.#mapStartup((event.target as HTMLInputElement).value);
-				Controller.dispatchEvent<string>(ControllerEvent.ChangeMap, { detail: (event.target as HTMLInputElement).value });
+				Controller.dispatchEvent('changemap', { detail: (event.target as HTMLInputElement).value });
 			},
-			$focus: () => Controller.dispatchEvent<void>(ControllerEvent.InitMapList),
+			$focus: () => Controller.dispatchEvent('initmaplist'),
 			$keydown: (event: MouseEvent) => event.stopPropagation(),
 		}) as HTMLInputElement;
 		const htmlMapList: HTMLDataListElement = createElement('datalist', { id: 'loadout-application-map-list' }) as HTMLDataListElement;
@@ -220,7 +220,7 @@ export class OptionsPanel extends DynamicPanel {
 		createElement('harmony-switch', {
 			parent: htmlVideoOptions,
 			'data-i18n': '#record_video',
-			$change: (event: CustomEvent<HarmonySwitchChange>) => Controller.dispatchEvent<boolean>(ControllerEvent.ToggleVideo, { detail: event.detail.state }),
+			$change: (event: CustomEvent<HarmonySwitchChange>) => Controller.dispatchEvent('togglevideo', { detail: event.detail.state as boolean }),
 		}) as HTMLHarmonySwitchElement;
 
 		const htmlRecordVideoSize = createElement('div');
@@ -277,7 +277,7 @@ export class OptionsPanel extends DynamicPanel {
 					});
 				}
 
-				Controller.dispatchEvent<SetBackgroundType>(ControllerEvent.SetBackgroundType, { detail: { type, param } })
+				Controller.dispatchEvent('setbackgroundtype', { detail: { type, param } })
 			},
 		});
 		//htmlBackgroundSelect.addEventListener('change', (event) => this.#setBackgroundType(event.target.value));
@@ -300,7 +300,7 @@ export class OptionsPanel extends DynamicPanel {
 			childs: [
 				createElement('label', { class: 'space-after', i18n: '#shadertoy' }),
 				this.#htmlShaderToyList = createElement('select', {
-					$change: (event: Event) => Controller.dispatchEvent<SetBackgroundType>(ControllerEvent.SetBackgroundType, { detail: { type: BackgroundType.ShaderToy, param: (event.target as HTMLSelectElement).value } }),
+					$change: (event: Event) => Controller.dispatchEvent('setbackgroundtype', { detail: { type: BackgroundType.ShaderToy, param: (event.target as HTMLSelectElement).value } }),
 				}) as HTMLSelectElement,
 				//this.#htmlShaderToyLink = createElement('a', { target: '_blank' }) as HTMLLinkElement,
 			],
@@ -314,7 +314,7 @@ export class OptionsPanel extends DynamicPanel {
 				createElement('input', {
 					type: 'file',
 					accept: 'image/*',
-					$change: (event: Event) => Controller.dispatchEvent<SetBackgroundType>(ControllerEvent.SetBackgroundType, { detail: { type: BackgroundType.Picture, param: (event.target as HTMLInputElement).files } }),
+					$change: (event: Event) => Controller.dispatchEvent('setbackgroundtype', { detail: { type: BackgroundType.Picture, param: (event.target as HTMLInputElement).files } }),
 				}),
 			],
 		});
@@ -347,7 +347,7 @@ export class OptionsPanel extends DynamicPanel {
 							i18n: '#badge_level',
 						}),
 						this.#htmlBadgeLevel = createElement('select', {
-							$change: () => Controller.dispatchEvent<ShowBadge>(ControllerEvent.ShowBadge, { detail: { tier: Number(this.#htmlBadgeTier.value), level: Number(this.#htmlBadgeLevel.value) } }),
+							$change: () => Controller.dispatchEvent('showbadge', { detail: { tier: Number(this.#htmlBadgeTier.value), level: Number(this.#htmlBadgeLevel.value) } }),
 						}) as HTMLSelectElement,
 					],
 				}),
@@ -357,7 +357,7 @@ export class OptionsPanel extends DynamicPanel {
 							i18n: '#badge_tier',
 						}),
 						this.#htmlBadgeTier = createElement('select', {
-							$change: () => Controller.dispatchEvent<ShowBadge>(ControllerEvent.ShowBadge, { detail: { tier: Number(this.#htmlBadgeTier.value), level: Number(this.#htmlBadgeLevel.value) } }),
+							$change: () => Controller.dispatchEvent('showbadge', { detail: { tier: Number(this.#htmlBadgeTier.value), level: Number(this.#htmlBadgeLevel.value) } }),
 						}) as HTMLSelectElement,
 					],
 				}),
@@ -382,7 +382,7 @@ export class OptionsPanel extends DynamicPanel {
 			childs: [
 				createElement('button', {
 					i18n: '#delete_application_cache',
-					$click: () => Controller.dispatchEvent<void>(ControllerEvent.DeleteCache),
+					$click: () => Controller.dispatchEvent('deletecache'),
 				}),
 			]
 		});
@@ -405,7 +405,7 @@ export class OptionsPanel extends DynamicPanel {
 
 		cameraTypeRadioGroup.addEventListener('change', (event: Event) => {
 			if ((event as CustomEvent).detail.state) {
-				Controller.dispatchEvent<CameraType>(ControllerEvent.SelectCamera, { detail: (event as CustomEvent).detail.value as CameraType });
+				Controller.dispatchEvent('selectcamera', { detail: (event as CustomEvent).detail.value as CameraType });
 			}
 		});
 		/*
@@ -483,7 +483,7 @@ export class OptionsPanel extends DynamicPanel {
 				createElement('div', {
 					class: 'option-button',
 					i18n: '#reset_camera',
-					$click: () => Controller.dispatchEvent<void>(ControllerEvent.ResetCamera),
+					$click: () => Controller.dispatchEvent('resetcamera'),
 				}),
 			],
 		});
@@ -771,7 +771,7 @@ export class OptionsPanel extends DynamicPanel {
 		const callback: IntersectionObserverCallback = (entries) => {
 			entries.forEach(entry => {
 				if (entry.target === sceneExplorerElement) {
-					Controller.dispatchEvent<boolean>(ControllerEvent.SceneExplorerVisible, { detail: entry.isIntersecting });
+					Controller.dispatchEvent('sceneexplorervisible', { detail: entry.isIntersecting });
 				}
 			});
 		};
@@ -828,7 +828,7 @@ export class OptionsPanel extends DynamicPanel {
 							'data-accept': '.zip,.vpk',
 							'data-tooltip-i18n': '#import_models_zip_tooltip',
 							//$change: (event: Event) => this.#importModels((event.target as HTMLHarmonyFileInputElement).files, this.#htmlOverrideGameModels!.state as boolean),
-							$change: (event: Event) => Controller.dispatchEvent<File[]>(ControllerEvent.ImportFiles, { detail: [...((event.target as HTMLHarmonyFileInputElement).files ?? [])] }),
+							$change: (event: Event) => Controller.dispatchEvent('importfiles', { detail: [...((event.target as HTMLHarmonyFileInputElement).files ?? [])] }),
 						}),
 						this.#htmlOverrideGameModels = createElement('harmony-switch', {
 							'data-i18n': '#override_game_models',
@@ -841,7 +841,7 @@ export class OptionsPanel extends DynamicPanel {
 
 		OptionsManagerEvents.addEventListener('app.repositories.import.overridemodels', (event: Event) => this.#htmlOverrideGameModels!.state = (event as CustomEvent).detail.value);
 
-		Controller.addEventListener(ControllerEvent.RepositoryAdded, (event: Event) => {
+		Controller.addEventListener('repositoryadded', (event: Event) => {
 			const repository = (event as CustomEvent<Repository>).detail;
 
 			if (repository instanceof SfmItemRepository) {

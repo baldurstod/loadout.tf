@@ -9,7 +9,7 @@ import { Tf2Item } from 'loadout';
 import warpaintPanelCSS from '../../css/warpaintpanel.css';
 import warpaintPanelInnerCSS from '../../css/warpaintpanelinner.css';
 import { STEAM_ECONOMY_IMAGE_PREFIX, TF2_WARPAINT_PICTURES_URL } from '../constants';
-import { Controller, ControllerEvent } from '../controller';
+import { Controller } from '../controller';
 import { Panel } from '../enums';
 import { DynamicPanel } from './dynamicpanel';
 
@@ -37,8 +37,8 @@ export class WarpaintPanel extends DynamicPanel {
 	constructor() {
 		super(Panel.Warpaints, [warpaintPanelCSS]);
 		hide(this.getShadowRoot());
-		Controller.addEventListener(ControllerEvent.SelectWarpaints, (event: Event): void => { void this.selectWarpaint((event as CustomEvent<Tf2Item[]>).detail); });
-		Controller.addEventListener(ControllerEvent.WarpaintsLoaded, (): void => { void this.#fillWarpaints(); });
+		Controller.addEventListener('selectwarpaints', (event: Event): void => { void this.selectWarpaint((event as CustomEvent<Tf2Item[]>).detail); });
+		Controller.addEventListener('warpaintsloaded', (): void => { void this.#fillWarpaints(); });
 	}
 
 	protected override initHTML(): void {
@@ -126,7 +126,7 @@ export class WarpaintPanel extends DynamicPanel {
 							'data-i18n': '#import_warpaint_definition',
 							'data-accept': '.json',
 							$change: (event: Event) => {
-								//Controller.dispatchEvent<File[]>(ControllerEvent.ImportFiles, { detail: [...((event.target as HTMLHarmonyFileInputElement).files ?? [])] })
+								//Controller.dispatchEvent<File[]>('importfiles', { detail: [...((event.target as HTMLHarmonyFileInputElement).files ?? [])] })
 								const file = (event.target as HTMLHarmonyFileInputElement).files?.[0];
 								if (!file || !file.type.match('application/json')) {
 									return;

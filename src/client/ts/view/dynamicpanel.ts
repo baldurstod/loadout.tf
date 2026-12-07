@@ -1,5 +1,5 @@
 import { hide, toggle } from 'harmony-ui';
-import { Controller, ControllerEvent } from '../controller';
+import { Controller } from '../controller';
 import { Panel } from '../enums';
 import { StaticPanel } from './staticpanel';
 
@@ -10,7 +10,7 @@ export class DynamicPanel extends StaticPanel {
 	readonly exclusive: boolean;
 
 	static {
-		Controller.addEventListener(ControllerEvent.TogglePanel, (event: Event) => {
+		Controller.addEventListener('togglepanel', (event: Event) => {
 			if ((event as CustomEvent<Panel>).detail == Panel.None) {
 				for (const panel of panels) {
 					hide(panel.getHTMLElement());
@@ -28,7 +28,7 @@ export class DynamicPanel extends StaticPanel {
 	}
 
 	#initListeners(): void {
-		Controller.addEventListener(ControllerEvent.TogglePanel, (event: Event) => {
+		Controller.addEventListener('togglepanel', (event: Event) => {
 			const panel = (event as CustomEvent<Panel>).detail;
 
 			if (panel == this.#panelType) {

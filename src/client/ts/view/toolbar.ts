@@ -4,7 +4,7 @@ import toolbarCSS from '../../css/toolbar.css';
 import extensionIcon from '../../img/extension_icon.png';
 import { TESTING } from '../bundleoptions';
 import { ACCURATE_SKINS_EXTENSION_LINK } from '../constants';
-import { Controller, ControllerEvent } from '../controller';
+import { Controller } from '../controller';
 import { Panel } from '../enums';
 import { StaticPanel } from './staticpanel';
 
@@ -21,7 +21,7 @@ export class Toolbar extends StaticPanel {
 			hide(printfulButton);
 			this.getShadowRoot().append(printfulButton);
 
-			Controller.addEventListener(ControllerEvent.SelectCharacter, () => {
+			Controller.addEventListener('selectcharacter', () => {
 				show(printfulButton);
 			});
 		}
@@ -33,28 +33,28 @@ export class Toolbar extends StaticPanel {
 			createButton('pause', '#pause', pauseSVG, () => this.#setAnimSpeed(0)),
 			createButton('play', '#play', playSVG, () => this.#setAnimSpeed(1)),
 			createButton('flexes', '#facial_animations', sentimentExcitedSVG, () => this.#togglePanel(Panel.Flexes)),
-			createButton('share', '#share_current_loadout', shareSVG, () => Controller.dispatchEvent(ControllerEvent.ShareLoadout)),
-			createButton('picture', '#save_picture', photoCameraSVG, () => Controller.dispatchEvent(ControllerEvent.SavePicture)),
-			createButton('crop', '#crop_picture', cropSVG, () => Controller.dispatchEvent(ControllerEvent.CropPicture)),
-			createButton('sfm', '#export_for_sfm', sfmLogoSVG, () => Controller.dispatchEvent(ControllerEvent.ExportSfm)),
+			createButton('share', '#share_current_loadout', shareSVG, () => Controller.dispatchEvent('shareloadout')),
+			createButton('picture', '#save_picture', photoCameraSVG, () => Controller.dispatchEvent('savepicture')),
+			createButton('crop', '#crop_picture', cropSVG, () => Controller.dispatchEvent('croppicture')),
+			createButton('sfm', '#export_for_sfm', sfmLogoSVG, () => Controller.dispatchEvent('exportsfm')),
 
-			createButton('export-fbx', '#export_fbx', viewInArSVG, () => Controller.dispatchEvent(ControllerEvent.ExportFbx)),
-			createButton('3d', '#export_for_3d_print', print3dSVG, () => Controller.dispatchEvent<boolean>(ControllerEvent.Export3d, { detail: true })),
-			createButton('bug', '#report_bug', bugReportSVG, () => Controller.dispatchEvent(ControllerEvent.ShowBugNotification)),
+			createButton('export-fbx', '#export_fbx', viewInArSVG, () => Controller.dispatchEvent('exportfbx')),
+			createButton('3d', '#export_for_3d_print', print3dSVG, () => Controller.dispatchEvent('export3d', { detail: true })),
+			createButton('bug', '#report_bug', bugReportSVG, () => Controller.dispatchEvent('showbugnotification')),
 			createButton('extension', '#accurate_skins_extension', undefined, () => window.open(ACCURATE_SKINS_EXTENSION_LINK, '_blank'), extensionIcon),
 			createButton('options', '#options', settingsSVG, () => this.#togglePanel(Panel.Options)),
-			createButton('advanced', '#advanced_options', manufacturingSVG, () => Controller.dispatchEvent(ControllerEvent.ToggleOptionsManager)),
-			createButton('about', '#about', moreHorizSVG, () => Controller.dispatchEvent(ControllerEvent.ShowAboutNotification)),
-			createButton('patreon', '#patreon', patreonLogoSVG, () => Controller.dispatchEvent(ControllerEvent.PatreonClick)),
+			createButton('advanced', '#advanced_options', manufacturingSVG, () => Controller.dispatchEvent('toggleoptionsmanager')),
+			createButton('about', '#about', moreHorizSVG, () => Controller.dispatchEvent('showaboutnotification')),
+			createButton('patreon', '#patreon', patreonLogoSVG, () => Controller.dispatchEvent('patreonclick')),
 		);
 	}
 
 	#togglePanel(panel: Panel): void {
-		Controller.dispatchEvent<Panel>(ControllerEvent.TogglePanel, { detail: panel });
+		Controller.dispatchEvent('togglepanel', { detail: panel });
 	}
 
 	#setAnimSpeed(speed: number): void {
-		Controller.dispatchEvent<number>(ControllerEvent.SetAnimSpeed, { detail: speed });
+		Controller.dispatchEvent('setanimspeed', { detail: speed });
 	}
 }
 

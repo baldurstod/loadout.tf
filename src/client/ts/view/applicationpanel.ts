@@ -3,7 +3,7 @@ import { HTMLHarmonySwitchElement, I18n, createElement, createShadowRoot, define
 import applicationCSS from '../../css/application.css';
 import htmlCSS from '../../css/html.css';
 import varsCSS from '../../css/vars.css';
-import { Controller, ControllerEvent } from '../controller';
+import { Controller } from '../controller';
 import { MainPanel } from './mainpanel';
 import { WarpaintEditorPanel } from './warpainteditorpanel';
 
@@ -82,7 +82,7 @@ export class ApplicationPanel {
 		}
 
 		if (files.length) {
-			Controller.dispatchEvent<File[]>(ControllerEvent.ImportFiles, { detail: files });
+			Controller.dispatchEvent('importfiles', { detail: files });
 		}
 	}
 
@@ -136,7 +136,7 @@ export class ApplicationPanel {
 					events: {
 						click: () => {
 							//this.#export3D2();
-							Controller.dispatchEvent<boolean>(ControllerEvent.Export3d, { detail: false })
+							Controller.dispatchEvent('export3d', { detail: false })
 							this.#html3DPopover!.hidePopover();
 						},
 					}

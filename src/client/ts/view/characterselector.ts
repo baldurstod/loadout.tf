@@ -2,7 +2,7 @@ import { OptionsManagerEvent, OptionsManagerEvents } from 'harmony-browser-utils
 import { createElement } from 'harmony-ui';
 import { Tf2CharactersList, Tf2CharactersType, Tf2Class } from 'loadout';
 import characterSelectorCSS from '../../css/characterselector.css';
-import { Controller, ControllerEvent } from '../controller';
+import { Controller } from '../controller';
 import { StaticPanel } from './staticpanel';
 
 export class CharacterSelector extends StaticPanel {
@@ -55,6 +55,6 @@ export class CharacterSelector extends StaticPanel {
 	}
 
 	#selectCharacter(character: Tf2Class): void {
-		Controller.dispatchEvent<Tf2Class>(ControllerEvent.SelectCharacter, { detail: character });
+		Controller.dispatchEvent('selectcharacter', { detail: character });
 	}
 }

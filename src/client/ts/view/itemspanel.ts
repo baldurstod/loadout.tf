@@ -6,7 +6,7 @@ import { SortDirection, SortField, Tf2CharacterManager, Tf2Class, Tf2Item, Tf2It
 import itemCSS from '../../css/item.css';
 import itemPanelCSS from '../../css/itempanel.css';
 import { inventoryPath } from '../constants';
-import { Controller, ControllerEvent, ItemFilterAttribute, SetItemFilter } from '../controller';
+import { Controller, ItemFilterAttribute, SetItemFilter } from '../controller';
 import { Panel } from '../enums';
 import { SfmItemRepository } from '../repositories/sfmitemrepository';
 import { DynamicPanel } from './dynamicpanel';
@@ -59,15 +59,15 @@ export class ItemsPanel extends DynamicPanel {
 		Tf2LoadoutController.addEventListener('setitemfilter', (event: Event) => this.#setItemFilter((event as CustomEvent<SetItemFilter>).detail));
 		Tf2LoadoutController.addEventListener('itemadded', (event: Event) => this.#handleItemAddedRemoved((event as CustomEvent<Tf2Item>).detail, true));
 		Tf2LoadoutController.addEventListener('itemremoved', (event: Event) => this.#handleItemAddedRemoved((event as CustomEvent<Tf2Item>).detail, false));
-		Controller.addEventListener(ControllerEvent.PaintClick, (event: Event) => this.#handlePaintClick((event as CustomEvent<Tf2ItemTemplate>).detail));
-		Controller.addEventListener(ControllerEvent.SheenClick, (event: Event) => this.#handleSheenClick((event as CustomEvent<Tf2ItemTemplate>).detail));
-		Controller.addEventListener(ControllerEvent.WeaponEffectClick, (event: Event) => this.#handleWeaponEffectClick((event as CustomEvent<Tf2ItemTemplate>).detail));
-		Controller.addEventListener(ControllerEvent.WarpaintClick, (event: Event) => this.#handleWarpaintClick((event as CustomEvent<Tf2ItemTemplate>).detail));
-		Controller.addEventListener(ControllerEvent.RepositoryAdded, (event: Event) => this.#handleRepositoryAdded((event as CustomEvent<Repository>).detail));
+		Controller.addEventListener('paintclick', (event: Event) => this.#handlePaintClick((event as CustomEvent<Tf2ItemTemplate>).detail));
+		Controller.addEventListener('sheenclick', (event: Event) => this.#handleSheenClick((event as CustomEvent<Tf2ItemTemplate>).detail));
+		Controller.addEventListener('weaponeffectclick', (event: Event) => this.#handleWeaponEffectClick((event as CustomEvent<Tf2ItemTemplate>).detail));
+		Controller.addEventListener('warpaintclick', (event: Event) => this.#handleWarpaintClick((event as CustomEvent<Tf2ItemTemplate>).detail));
+		Controller.addEventListener('repositoryadded', (event: Event) => this.#handleRepositoryAdded((event as CustomEvent<Repository>).detail));
 
 		OptionsManagerEvents.addEventListener('app.css.variables.item-manager-item-size', () => this.#refreshItems());
 
-		Controller.addEventListener(ControllerEvent.SelectCharacter, () => {
+		Controller.addEventListener('selectcharacter', () => {
 			this.#warpaintPanel.hide();
 		});
 	}
@@ -516,7 +516,7 @@ export class ItemsPanel extends DynamicPanel {
 					//parent: this.#htmlItemsContainer,
 					$click: (event: Event) => {
 						if (event.currentTarget == event.target) {
-							Controller.dispatchEvent<Tf2ItemTemplate>(ControllerEvent.ItemClicked, { detail: item });
+							Controller.dispatchEvent('itemclicked', { detail: item });
 						}
 					},
 				}) as ItemManagerItem;
@@ -606,7 +606,7 @@ export class ItemsPanel extends DynamicPanel {
 					class: 'active-item',
 					parent: this.#htmlActiveItems,
 					src: src,
-					$click: () => Controller.dispatchEvent<Tf2ItemTemplate>(ControllerEvent.ItemClicked, { detail: template }),
+					$click: () => Controller.dispatchEvent('itemclicked', { detail: template }),
 				});
 
 				if (conflictingItems.has(selectedItemId)) {
@@ -673,7 +673,7 @@ export class ItemsPanel extends DynamicPanel {
 	}
 
 	#handleWarpaintClick(template: Tf2ItemTemplate): void {
-		Controller.dispatchEvent<void>(ControllerEvent.InitWarpaints);
+		Controller.dispatchEvent('initwarpaints');
 		const character = Tf2CharacterManager.getCurrentCharacter();
 		if (!character) {
 			return;

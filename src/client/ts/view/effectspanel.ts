@@ -3,7 +3,7 @@ import { createElement, defineHarmonyRadio, defineHarmonyTab, defineHarmonyTabGr
 import { COIN_SPIN_EFFECT, COMMUNITY_SPARKLE_EFFECT, KillstreakColor, KillstreakDefinition, killstreakList, Tf2CharacterManager, Tf2Effect, Tf2EffectTemplate, Tf2EffectType, Tf2ItemManager, Tf2LoadoutController } from 'loadout';
 import effectsCSS from '../../css/effects.css';
 import effectsPanelCSS from '../../css/effectspanel.css';
-import { Controller, ControllerEvent, KillstreakClicked } from '../controller';
+import { Controller } from '../controller';
 import { Panel } from '../enums';
 import { colorToCss } from '../utils/colors';
 import { DynamicPanel } from './dynamicpanel';
@@ -42,8 +42,8 @@ export class EffectsPanel extends DynamicPanel {
 			this.#refreshKillstreakEffects();
 			this.#refreshTauntEffects();
 		});
-		Controller.addEventListener(ControllerEvent.EffectAdded, () => this.#refreshActiveList());
-		Controller.addEventListener(ControllerEvent.EffectRemoved, () => this.#refreshActiveList());
+		Controller.addEventListener('effectadded', () => this.#refreshActiveList());
+		Controller.addEventListener('effectremoved', () => this.#refreshActiveList());
 		Tf2LoadoutController.addEventListener('characterchanged', () => this.#refreshActiveList());
 	}
 
@@ -95,7 +95,7 @@ export class EffectsPanel extends DynamicPanel {
 									class: 'decapitation',
 									$change: (event: CustomEvent) => {
 										if (event.detail.state) {
-											Controller.dispatchEvent<number>(ControllerEvent.SetDecapitationLevel, { detail: Number((event).detail.value) });
+											Controller.dispatchEvent('setdecapitationlevel', { detail: Number((event).detail.value) });
 										}
 									},
 								}) as HTMLHarmonyRadioElement,
@@ -126,7 +126,7 @@ export class EffectsPanel extends DynamicPanel {
 						createElement('div', {
 							class: 'remove-taunt',
 							i18n: '#remove_taunt_effect',
-							$click: () => Controller.dispatchEvent<null>(ControllerEvent.TauntEffectClicked, { detail: null }),
+							$click: () => Controller.dispatchEvent('taunteffectclicked', { detail: null }),
 						}),
 						this.#htmlTauntList = createElement('div', { class: 'effects-list' }),
 					],
@@ -203,7 +203,7 @@ export class EffectsPanel extends DynamicPanel {
 				htmlEffect = createElement('unusual-effect', {
 					parent: this.#htmlEffectsList,
 					$click: () => {
-						Controller.dispatchEvent<Tf2EffectTemplate>(ControllerEvent.EffectClicked, { detail: template });
+						Controller.dispatchEvent('effectclicked', { detail: template });
 					},
 				}) as UnusualEffectElement;
 
@@ -242,7 +242,7 @@ export class EffectsPanel extends DynamicPanel {
 					createElement('img', {
 						class: 'thumb',
 						src: template.getImage(),
-						$click: () => Controller.dispatchEvent<Tf2Effect>(ControllerEvent.RemoveEffect, { detail: effect }),
+						$click: () => Controller.dispatchEvent('removeeffect', { detail: effect }),
 					}),
 					offsets = createElement('div', {
 						class: 'offset',
@@ -306,7 +306,7 @@ export class EffectsPanel extends DynamicPanel {
 							this.#killstreakEffect = template;
 						}
 						*/
-						//Controller.dispatchEvent<KillstreakClicked>(ControllerEvent.KillstreakClicked, { detail: { effect: template, color: this.#killstreakColor } });
+						//Controller.dispatchEvent<KillstreakClicked>('killstreakclicked', { detail: { effect: template, color: this.#killstreakColor } });
 						this.#updateKillstreak();
 					}
 				}) as UnusualEffectElement;
@@ -367,7 +367,7 @@ export class EffectsPanel extends DynamicPanel {
 			}
 		}
 
-		Controller.dispatchEvent<KillstreakClicked>(ControllerEvent.KillstreakClicked, { detail: { effect, color: this.#killstreakColor } });
+		Controller.dispatchEvent('killstreakclicked', { detail: { effect, color: this.#killstreakColor } });
 	}
 
 
@@ -396,7 +396,7 @@ export class EffectsPanel extends DynamicPanel {
 				htmlEffect = createElement('unusual-effect', {
 					parent: this.#htmlTauntList,
 					$click: () => {
-						Controller.dispatchEvent<Tf2EffectTemplate | null>(ControllerEvent.TauntEffectClicked, { detail: template });
+						Controller.dispatchEvent('taunteffectclicked', { detail: template });
 					},
 				}) as UnusualEffectElement;
 

@@ -1,7 +1,7 @@
 import { ShortcutHandler } from 'harmony-browser-utils';
 import { display, toggle } from 'harmony-ui';
 import loadoutCSS from '../../css/loadout.css';
-import { Controller, ControllerEvent } from '../controller';
+import { Controller } from '../controller';
 import { CharacterControlPanel } from './charactercontrolpanel';
 import { CharacterSelector } from './characterselector';
 import { FlexesPanel } from './flexespanel';
@@ -21,8 +21,8 @@ export class LoadoutPanel extends StaticPanel {
 	constructor() {
 		super([loadoutCSS]);
 		ShortcutHandler.addEventListener('app.shortcuts.viewer.hideui', () => this.#toggleUi());
-		Controller.addEventListener(ControllerEvent.ShowUi, () => this.#displayUi(true));
-		Controller.addEventListener(ControllerEvent.HideUi, () => this.#displayUi(false));
+		Controller.addEventListener('showui', () => this.#displayUi(true));
+		Controller.addEventListener('hideui', () => this.#displayUi(false));
 	}
 
 	protected override initHTML(): void {

@@ -6,7 +6,7 @@ import { JSONArray, JSONObject, Radian } from 'harmony-types';
 import { createElement, defineHarmony2dManipulator, defineHarmonyMenu, defineHarmonySlider, defineHarmonySwitch, defineHarmonyTab, defineHarmonyTabGroup, defineHarmonyToggleButton, display, HarmonyMenuItem, hide, HTMLHarmony2dManipulatorElement, HTMLHarmonyMenuElement, HTMLHarmonyRadioElement, HTMLHarmonySliderElement, HTMLHarmonySwitchElement, HTMLHarmonyTabElement, HTMLHarmonyToggleButtonElement, I18n, ManipulatorUpdatedEventData, ManipulatorUpdatedEventType, RadioChangedEventData, show, updateElement } from 'harmony-ui';
 import { Color, Map2 } from 'harmony-utils';
 import printfulCSS from '../../css/printful.css';
-import { Controller, ControllerEvent } from '../controller';
+import { Controller } from '../controller';
 import { Panel } from '../enums';
 import { activeCamera, loadoutScene } from '../loadout/scene';
 import { getAvailableProducts, getPlacements, getPlacementsPrices, getProduct, getProductPrice, getProductVariants, getTechniques, getVariant, initProducts } from '../printful/catalog';
@@ -226,7 +226,7 @@ export class PrintfulPanel extends DynamicPanel {
 	constructor() {
 		super(Panel.Printful, [printfulCSS]);
 
-		Controller.addEventListener(ControllerEvent.TogglePanel, (event: Event) => {
+		Controller.addEventListener('togglepanel', (event: Event) => {
 			if ((event as CustomEvent<Panel>).detail == Panel.Printful) {
 				this.#initSale(loadoutScene, activeCamera);
 			}

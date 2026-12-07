@@ -1,6 +1,6 @@
 import { quat, vec3 } from 'gl-matrix';
 import { getKillstreakColor, KillstreakColor, npcToClass, Paints, Tf2Character, Tf2CharacterManager, Tf2Effect, Tf2EffectType, Tf2Item, Tf2ItemManager, Tf2Team } from 'loadout';
-import { Controller, ControllerEvent } from '../controller';
+import { Controller } from '../controller';
 import { loadoutScene } from './scene';
 
 export const DEFAULT_WARPAINT_WEAR = 0;
@@ -353,7 +353,7 @@ const initWarpaintsPromise = new Promise<void>((resolve) => {
 let initialized = false;
 async function initWarpaints(): Promise<void> {
 	if (!initialized) {
-		Controller.dispatchEvent<void>(ControllerEvent.InitWarpaints);
+		Controller.dispatchEvent('initwarpaints');
 		initialized = true;
 	}
 
@@ -362,7 +362,7 @@ async function initWarpaints(): Promise<void> {
 
 function handleWarpaintsLoaded(): void {
 	initWarpaintsResolve();
-	Controller.removeEventListener(ControllerEvent.WarpaintsLoaded, handleWarpaintsLoaded);
+	Controller.removeEventListener('warpaintsloaded', handleWarpaintsLoaded);
 }
 
-Controller.addEventListener(ControllerEvent.WarpaintsLoaded, handleWarpaintsLoaded);
+Controller.addEventListener('warpaintsloaded', handleWarpaintsLoaded);

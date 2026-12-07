@@ -3,7 +3,7 @@ import { AmbientLight, BoundingBox, CanvasLayout, CanvasView, Entity, GraphicPic
 import { OptionsManager } from 'harmony-browser-utils';
 import { Tf2Character, Tf2Class, Tf2Item, Tf2LoadoutController } from 'loadout';
 import { COMPARE_WARPAINTS_LAYOUT, LOADOUT_LAYOUT, LOW_QUALITY_TEXTURE_SIZE, MID_QUALITY_TEXTURE_SIZE } from '../constants';
-import { Controller, ControllerEvent } from '../controller';
+import { Controller } from '../controller';
 import { loadoutColorBackground, loadoutScene, orbitCamera, orbitCameraControl } from './scene';
 
 export const weaponLayout: CanvasLayout = new CanvasLayout(COMPARE_WARPAINTS_LAYOUT);
@@ -33,16 +33,16 @@ GraphicsEvents.addEventListener('tick', animate);
 
 function characterChanged(character: Tf2Character): void {
 	if (character.characterClass == Tf2Class.CompareWarpaints) {
-		Controller.dispatchEvent<string>(ControllerEvent.UseLayout, { detail: COMPARE_WARPAINTS_LAYOUT });
+		Controller.dispatchEvent('uselayout', { detail: COMPARE_WARPAINTS_LAYOUT });
 		void initWeaponLayout(character.items);
 		compareWarpaints = true;
 	} else {
 		const compareWarpaintsOld = compareWarpaints;
-		Controller.dispatchEvent<string>(ControllerEvent.UseLayout, { detail: LOADOUT_LAYOUT });
+		Controller.dispatchEvent('uselayout', { detail: LOADOUT_LAYOUT });
 		compareWarpaints = false;
 		if (compareWarpaintsOld) {
 			// Reset the camera if we were previously in a compare warpaint layout
-			Controller.dispatchEvent<void>(ControllerEvent.ResetCamera)
+			Controller.dispatchEvent('resetcamera')
 		}
 	}
 }

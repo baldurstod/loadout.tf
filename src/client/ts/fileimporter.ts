@@ -1,6 +1,6 @@
 import { ManifestRepository, MergeRepository, PathPrefixRepository, Repositories, Repository, sanitizeRepositoryName, Source1ModelManager, Source1ParticleControler, VpkRepository, ZipRepository } from 'harmony-3d';
 import { PersistentStorage } from 'harmony-browser-utils';
-import { Controller, ControllerEvent } from './controller';
+import { Controller } from './controller';
 
 const IMPORTED_FILES_PATH = '/imported_files/';
 
@@ -108,5 +108,5 @@ async function* mountZip(file: File): AsyncGenerator<Repository, null, undefined
 }
 
 export function addRepo(repo: Repository): void {
-	Controller.dispatchEvent<Repository>(ControllerEvent.RepositoryAdded, { detail: repo });
+	Controller.dispatchEvent('repositoryadded', { detail: repo });
 }

@@ -21,7 +21,7 @@ import paintkitBundle03PNG from '../../img/items/paintkit_bundle_03.png';
 import viewmodeSpookyPNG from '../../img/items/viewmode_spooky.png';
 import viewmodeUnusualVtfPNG from '../../img/items/viewmode_unusual.vtf.png';
 import { inventoryPath, STEAM_WORKSHOP_URL } from '../constants';
-import { Controller, ControllerEvent } from '../controller';
+import { Controller } from '../controller';
 
 const SELECTED_CLASS = 'item-manager-item-selected';
 const CLASS_ICONS: Record<string, string> = {
@@ -291,7 +291,7 @@ export class ItemManagerItem/*TODO: rename class*/ extends HTMLElement {
 			parent: this,
 			src: paintkitBundle03PNG,
 			$click: (event: Event) => {
-				Controller.dispatchEvent<Tf2ItemTemplate>(ControllerEvent.WarpaintClick, { detail: this.#item });
+				Controller.dispatchEvent('warpaintclick', { detail: this.#item as Tf2ItemTemplate });
 				event.stopPropagation();
 			}
 		});
@@ -302,7 +302,7 @@ export class ItemManagerItem/*TODO: rename class*/ extends HTMLElement {
 			parent: this,
 			src: viewmodeUnusualVtfPNG,
 			$click: (event: Event) => {
-				Controller.dispatchEvent<Tf2ItemTemplate>(ControllerEvent.WeaponEffectClick, { detail: this.#item });
+				Controller.dispatchEvent('weaponeffectclick', { detail: this.#item as Tf2ItemTemplate });
 				event.stopPropagation();
 			}
 		});
@@ -321,7 +321,7 @@ export class ItemManagerItem/*TODO: rename class*/ extends HTMLElement {
 			parent: this,
 			src: paintcanPNG,
 			$click: (event: Event) => {
-				Controller.dispatchEvent<Tf2ItemTemplate>(ControllerEvent.PaintClick, { detail: this.#item });
+				Controller.dispatchEvent('paintclick', { detail: this.#item as Tf2ItemTemplate });
 				event.stopPropagation();
 			},
 		});
@@ -420,7 +420,7 @@ export class ItemManagerItem/*TODO: rename class*/ extends HTMLElement {
 				parent: this,
 				src: paintcanPNG,
 				$click: (event: Event) => {
-					Controller.dispatchEvent<Tf2ItemTemplate>(ControllerEvent.SheenClick, { detail: this.#item });
+					Controller.dispatchEvent('sheenclick', { detail: this.#item as Tf2ItemTemplate });
 					event.stopPropagation();
 				},
 			});
