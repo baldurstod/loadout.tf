@@ -1,9 +1,11 @@
-import { CanvasAttributes, CanvasLayout, CanvasView, Composer, CrosshatchPass, FullScreenQuad, GrainPass, Graphics, GraphicsEvents, MeshFlatMaterial, OldMoviePass, OrbitGizmo, PalettePass, PixelatePass, RenderPass, SaturatePass, setCustomIncludeSource, ShaderManager, ShaderToyMaterial, ShaderType, SketchPass, TextureManager, WebGLStats } from 'harmony-3d';
+import { vec3 } from 'gl-matrix';
+import { CanvasAttributes, CanvasLayout, CanvasView, clamp, Composer, CrosshatchPass, FullScreenQuad, GrainPass, Graphics, GraphicsEvents, MeshFlatMaterial, OldMoviePass, OrbitGizmo, PalettePass, PixelatePass, RenderPass, SaturatePass, setCustomIncludeSource, ShaderManager, ShaderToyMaterial, ShaderType, SketchPass, TextureManager, WebGLStats } from 'harmony-3d';
 import { CropTool, CropToolSizeEvent, CropToolToolbarEvent } from 'harmony-3d-utils';
 import { addNotificationI18n, NotificationType, OptionsManager, OptionsManagerEvent, OptionsManagerEvents, saveFile, ShortcutHandler, writeBlobToClipboard } from 'harmony-browser-utils';
 import { cancelSVG, contentCopySVG, saveSVG } from 'harmony-svg';
 import { JSONObject } from 'harmony-types';
 import { createElement, createShadowRoot, display, txtToSVGImageElement } from 'harmony-ui';
+import { Tf2CharacterManager } from 'loadout';
 import viewerCSS from '../../css/viewer.css';
 import { LOADOUT_LAYOUT, MAIN_CANVAS, RECORDER_DEFAULT_FILENAME, SHADERTOY_DIRECTORY } from '../constants';
 import { Controller, ControllerEvent, SetBackgroundType } from '../controller';
@@ -12,7 +14,7 @@ import { weaponLayout } from '../loadout/comparewarpaints';
 import { loadoutColorBackground, loadoutScene, orbitCamera, orbitCameraControl } from '../loadout/scene';
 import { getShaderToy } from '../utils/shadertoy';
 
-const PICTURE_NAME =  'loadout.png';
+const PICTURE_NAME = 'loadout.png';
 
 export class Viewer {
 	#shadowRoot?: ShadowRoot;
@@ -381,7 +383,77 @@ export class Viewer {
 	}
 
 	async #cropPicture(): Promise<void> {
-		this.#cropTool.display();
+		const boundingBox = (await Tf2CharacterManager.getCurrentCharacter()?.getModel())?.getBoundingBox();
+
+		let left: number | undefined;
+		let top: number | undefined;
+		let width: number | undefined;
+		let height: number | undefined;
+
+		// If we have a bounding box, use it to set the default crop dimensions
+		if (boundingBox) {
+			// Get all vertices of the bounding box
+			const coords: vec3[] = []
+			for (let i = 0; i < 8; i++) {
+				coords.push(vec3.fromValues(
+					(i % 2 < 1) ? boundingBox.min[0] : boundingBox.max[0],
+					(i % 4 < 2) ? boundingBox.min[1] : boundingBox.max[1],
+					(i < 4) ? boundingBox.min[2] : boundingBox.max[2],
+				));
+			}
+
+			console.info(coords);
+
+			const pos = vec3.create();
+			const mat = orbitCamera.getViewProjectionMatrix();
+
+
+			let minX = Infinity;
+			let maxX = -Infinity;
+			let minY = Infinity;
+			let maxY = -Infinity;
+
+			// Project the bounding box vertices in camera space and get the min/max position in that space
+			for (let i = 0; i < 8; i++) {
+				vec3.transformMat4(pos, coords[i]!, mat);
+				pos[1] = -pos[1];
+				if (pos[0] > maxX) {
+					maxX = pos[0];
+				}
+				if (pos[0] < minX) {
+					minX = pos[0];
+				}
+				if (pos[1] > maxY) {
+					maxY = pos[1];
+				}
+				if (pos[1] < minY) {
+					minY = pos[1];
+				}
+			}
+			console.info(minX, maxX, minY, maxY,);
+
+			// The coordinate are in -1..1 format. Normalize them in the 0..1 format
+			minX = clamp(minX * 0.5 + 0.5, 0, 1);
+			maxX = clamp(maxX * 0.5 + 0.5, 0, 1);
+			minY = clamp(minY * 0.5 + 0.5, 0, 1);
+			maxY = clamp(maxY * 0.5 + 0.5, 0, 1);
+
+
+			const canvasWidth = this.#mainCanvas!.canvas.width;
+			const canvasHeight = this.#mainCanvas!.canvas.height;
+
+			left = minX * canvasWidth;
+			top = minY * canvasHeight;
+			width = (maxX - minX) * canvasWidth;
+			height = (maxY - minY) * canvasHeight;
+		}
+
+		this.#cropTool.display({
+			left,
+			top,
+			width,
+			height,
+		});
 		Controller.dispatchEvent(ControllerEvent.HideUi);
 	}
 
