@@ -27,12 +27,12 @@ export class CharacterControlPanel extends StaticPanel {
 			parent: this.getShadowRoot(),
 			$change: () => this.#setAnim(),
 			$keyup: () => this.#setAnim(),
-		}) as HTMLInputElement;
+		});
 
 		this.#htmlAnimSelectorDataList = createElement('datalist', {
 			id: 'anim-selector-datalist',
 			parent: this.getShadowRoot(),
-		}) as HTMLDataListElement;
+		});
 
 		createElement('input', {
 			parent: this.getShadowRoot(),
@@ -86,7 +86,7 @@ export class CharacterControlPanel extends StaticPanel {
 					state: 'true',
 				},
 				$change: (event: CustomEvent) => Tf2LoadoutController.dispatchEvent('setapplytoall', { detail: event.detail.state }),
-			}) as HTMLHarmonySwitchElement,
+			}),
 		});
 	}
 

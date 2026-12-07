@@ -208,7 +208,7 @@ class Application {
 		Controller.addEventListener('settitlemodified', (event: Event) => this.#setTitleModified((event as CustomEvent<boolean>).detail));
 
 		Controller.addEventListener('togglepanel', event => {
-			if ((event as CustomEvent<Panel>).detail == Panel.Items || (event as CustomEvent<Panel>).detail == Panel.Effects) {
+			if ((event).detail == Panel.Items || (event).detail == Panel.Effects) {
 				Tf2LoadoutController.dispatchEvent('inititems');
 			}
 		});

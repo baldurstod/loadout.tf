@@ -1,5 +1,5 @@
 import { OptionsManager, OptionsManagerEvents } from 'harmony-browser-utils';
-import { createElement, defineHarmonyRadio, defineHarmonyTab, defineHarmonyTabGroup, HarmonySwitchChange, hide, HTMLHarmonyRadioElement, HTMLHarmonyTabElement, HTMLHarmonyTabGroupElement, show } from 'harmony-ui';
+import { createElement, defineHarmonyRadio, defineHarmonyTab, defineHarmonyTabGroup, HarmonySwitchChange, hide, HTMLHarmonyRadioElement, HTMLHarmonyTabElement, show } from 'harmony-ui';
 import { COIN_SPIN_EFFECT, COMMUNITY_SPARKLE_EFFECT, KillstreakColor, KillstreakDefinition, killstreakList, Tf2CharacterManager, Tf2Effect, Tf2EffectTemplate, Tf2EffectType, Tf2ItemManager, Tf2LoadoutController } from 'loadout';
 import effectsCSS from '../../css/effects.css';
 import effectsPanelCSS from '../../css/effectspanel.css';
@@ -74,7 +74,7 @@ export class EffectsPanel extends DynamicPanel {
 						}),
 						this.#htmlEffectsList = createElement('div', { class: 'effects-list' }),
 					],
-				}) as HTMLHarmonyTabElement,
+				}),
 				this.#htmlKillstreakTab = createElement('harmony-tab', {
 					'data-i18n': '#killstreak_effects',
 					childs: [
@@ -98,7 +98,7 @@ export class EffectsPanel extends DynamicPanel {
 											Controller.dispatchEvent('setdecapitationlevel', { detail: Number((event).detail.value) });
 										}
 									},
-								}) as HTMLHarmonyRadioElement,
+								}),
 							],
 						}),
 						createElement('div', {
@@ -111,7 +111,7 @@ export class EffectsPanel extends DynamicPanel {
 						}),
 						this.#htmlKillstreakList = createElement('div', { class: 'effects-list' }),
 					],
-				}) as HTMLHarmonyTabElement,
+				}),
 				this.#htmlTauntTab = createElement('harmony-tab', {
 					class: 'effects',
 					'data-i18n': '#taunt_effects',
@@ -130,9 +130,9 @@ export class EffectsPanel extends DynamicPanel {
 						}),
 						this.#htmlTauntList = createElement('div', { class: 'effects-list' }),
 					],
-				}) as HTMLHarmonyTabElement,
+				}),
 			],
-		}) as HTMLHarmonyTabGroupElement;
+		});
 
 
 		createElement('harmony-switch', {
@@ -259,7 +259,7 @@ export class EffectsPanel extends DynamicPanel {
 					step: 'any',
 					value: '0',
 					$input: (event: Event) => this.#setOffset(effect, i, Number((event.target as HTMLInputElement).value)),
-				}) as HTMLInputElement;
+				});
 			}
 		}
 	}

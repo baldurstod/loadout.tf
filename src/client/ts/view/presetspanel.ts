@@ -65,7 +65,7 @@ export class PresetsPanel extends DynamicPanel {
 					}),
 					htmlPresetName = createElement('input', {
 						i18n: { placeholder: '#preset_name', },
-					}) as HTMLInputElement,
+					}),
 					createElement('harmony-file-input', {
 						'data-i18n': '#import_preset',
 						'data-accept': '.json',

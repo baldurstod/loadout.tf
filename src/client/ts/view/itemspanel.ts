@@ -131,7 +131,7 @@ export class ItemsPanel extends DynamicPanel {
 							$change: (event: CustomEvent) => {
 								const sources: Record<string, Tf2ItemSource> = { items: 'tf2', tournament: 'tf2', workshop: 'tf2workshop', sfm_workshop: 'sfmworkshop' };
 								if (event.detail.state) {
-									this.#setSource(sources[event.detail.value]!);
+									void this.#setSource(sources[event.detail.value]!);
 								}
 							},
 						}),
@@ -172,7 +172,7 @@ export class ItemsPanel extends DynamicPanel {
 									},
 								}),
 							],
-						}) as HTMLHarmonyRadioElement,
+						}),
 						createElement('harmony-radio', {
 							class: 'no-sfm-filter',
 							attributes: { multiple: '1' },
@@ -216,7 +216,7 @@ export class ItemsPanel extends DynamicPanel {
 							class: 'large no-sfm-filter',
 							'data-i18n': '#dont_filter_per_class',
 							$change: (event: CustomEvent) => Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.DoNotFilterPerClass, value: (event.target as HTMLHarmonySwitchElement).state } }),
-						}) as HTMLHarmonySwitchElement,
+						}),
 						htmlShowHalloween = createElement('harmony-switch', {
 							attributes: {
 								ternary: 'true',
@@ -227,7 +227,7 @@ export class ItemsPanel extends DynamicPanel {
 								OptionsManager.setItem('app.items.filter.halloween', event.detail.state);
 								Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.Halloween, value: event.detail.state } });
 							},
-						}) as HTMLHarmonySwitchElement,
+						}),
 						htmlShowPaintable = createElement('harmony-switch', {
 							attributes: {
 								ternary: 'true',
@@ -238,7 +238,7 @@ export class ItemsPanel extends DynamicPanel {
 								OptionsManager.setItem('app.items.filter.paintable', (event.detail.state));
 								Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.Paintable, value: (event.target as HTMLHarmonySwitchElement).state } });
 							},
-						}) as HTMLHarmonySwitchElement,
+						}),
 						htmlShowWarpaintable = createElement('harmony-switch', {
 							attributes: {
 								ternary: 'true',
@@ -249,7 +249,7 @@ export class ItemsPanel extends DynamicPanel {
 								OptionsManager.setItem('app.items.filter.warpaintable', event.detail.state);
 								Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.Warpaintable, value: event.detail.state } });
 							},
-						}) as HTMLHarmonySwitchElement,
+						}),
 					],
 				}),
 				createElement('div', {
@@ -263,25 +263,25 @@ export class ItemsPanel extends DynamicPanel {
 									$change: (event: Event) => {
 										OptionsManager.setItem('app.items.sort.field.' + this.#source, (event.target as HTMLSelectElement).value);
 									},
-								}) as HTMLSelectElement,
+								}),
 								htmlSfmUniverse = createElement('select', {
 									class: 'capitalize sfm-filter',
 									hidden: true,
 									$change: (event: Event) => {
 										OptionsManager.setItem('app.items.filter.sfm.universe', (event.target as HTMLSelectElement).value);
 									},
-								}) as HTMLSelectElement,
+								}),
 								htmlSfmModel = createElement('select', {
 									class: 'capitalize sfm-filter',
 									hidden: true,
 									$change: (event: Event) => {
 										OptionsManager.setItem('app.items.filter.sfm.models', (event.target as HTMLSelectElement).value);
 									},
-								}) as HTMLSelectElement,
+								}),
 								this.#htmlFilterCollection = createElement('select', {
 									class: 'capitalize no-sfm-filter',
 									$change: (event: Event) => OptionsManager.setItem('app.items.filter.collection', (event.target as HTMLSelectElement).value),
-								}) as HTMLSelectElement,
+								}),
 								this.#htmlSortDirection = createElement('harmony-toggle-button', {
 									//class: 'no-sfm-filter',
 									childs: [
@@ -337,19 +337,19 @@ export class ItemsPanel extends DynamicPanel {
 			childs: [
 				this.#filterInputDataList = createElement('datalist', {
 					id: 'filter-input-datalist'
-				}) as HTMLDataListElement,
+				}),
 				this.#htmlFilterInput = createElement('input', {
 					class: 'filter-text',
 					list: 'filter-input-datalist',
 					$change: (event: Event) => setNameFilter((event.target as HTMLInputElement).value),
 					$keyup: (event: Event) => setNameFilter((event.target as HTMLInputElement).value),
 					$keydown: (event: Event) => event.stopPropagation(),
-				}) as HTMLInputElement,
+				}),
 				htmlCollapsableFiltersButton = createElement('harmony-switch', {
 					class: 'item-manager-display-filters width200px item-manager-display-filters-button',
 					'data-i18n': '#display_filters',
 					$change: (event: Event) => OptionsManager.setItem('app.items.displayfilters', (event.target as HTMLHarmonySwitchElement).state),
-				}) as HTMLHarmonySwitchElement,
+				}),
 			],
 		});
 
@@ -481,7 +481,7 @@ export class ItemsPanel extends DynamicPanel {
 		});
 		//OptionsManagerEvents.addEventListener('app.items.filter.*', () => this.#refreshItems());
 
-		this.#setSource('tf2');
+		void this.#setSource('tf2');
 	}
 
 	#refreshItems(): void {
@@ -777,7 +777,7 @@ export class ItemsPanel extends DynamicPanel {
 				});
 			}
 
-			this.#htmlSortField!.value = String(OptionsManager.getItem('app.items.sort.field.' + source));
+			this.#htmlSortField!.value = String(OptionsManager.getItem('app.items.sort.field.' + source) as string);
 		}
 	}
 }

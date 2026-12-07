@@ -25,8 +25,8 @@ export class WarpaintEditorPanel extends StaticPanel {
 			parent: this.getShadowRoot(),
 			child: panel = createElement('harmony-panel', {
 				i18n: '#warpaint_editor',
-			}) as HTMLHarmonyPanelElement,
-		}) as HTMLHarmonyPanelElement;
+			}),
+		});
 
 		WarpaintEditor.init(panel);
 	}

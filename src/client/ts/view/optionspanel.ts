@@ -2,7 +2,7 @@ import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision';
 import { AudioMixer, createPassParameterUi, CrosshatchPass, Entity, GrainPass, Graphics, Line, OldMoviePass, PalettePass, Pass, PassParameterEvent, PassParameterEvents, PixelatePass, Repository, RepositoryEntry, SaturatePass, SceneExplorer, setCustomIncludeSource, ShaderEditor, ShaderManager, ShaderType, SketchPass, Sphere } from 'harmony-3d';
 import { defineRepository, ScriptEditor } from 'harmony-3d-utils';
 import { OptionsManager, OptionsManagerEvent, OptionsManagerEvents, PersistentStorage } from 'harmony-browser-utils';
-import { createElement, defineHarmonyColorPicker, defineHarmonyFileInput, defineHarmonyPanel, defineHarmonyTab, defineHarmonyTabGroup, display, HarmonySwitchChange, hide, HTMLHarmonyColorPickerElement, HTMLHarmonyFileInputElement, HTMLHarmonyInfoBoxElementType, HTMLHarmonyPanelElement, HTMLHarmonyRadioElement, HTMLHarmonySwitchElement, HTMLHarmonyTabElement, HTMLHarmonyTabGroupElement, I18n, RadioChangedEventData } from 'harmony-ui';
+import { createElement, defineHarmonyColorPicker, defineHarmonyFileInput, defineHarmonyPanel, defineHarmonyTab, defineHarmonyTabGroup, display, HarmonySwitchChange, hide, HTMLHarmonyColorPickerElement, HTMLHarmonyFileInputElement, HTMLHarmonyInfoBoxElementType, HTMLHarmonyRadioElement, HTMLHarmonySwitchElement, HTMLHarmonyTabElement, HTMLHarmonyTabGroupElement, I18n, RadioChangedEventData } from 'harmony-ui';
 import { fileToImage } from 'harmony-utils';
 import { CameraType, CustomDisposition, Tf2CharacterManager, Tf2LoadoutController, UsePlayerModels } from 'loadout';
 import optionsCSS from '../../css/options.css';
@@ -61,7 +61,7 @@ export class OptionsPanel extends DynamicPanel {
 			parent: this.getShadowRoot(),
 			class: 'loadout-application-options',
 			adoptStyles: [optionsCSS],
-		}) as HTMLHarmonyTabGroupElement;
+		});
 
 
 		this.#initHTMLGeneralOptions();
@@ -87,7 +87,7 @@ export class OptionsPanel extends DynamicPanel {
 				'has-header': 0,
 				adoptStyles: [optionsCSS],
 				child: htmlGeneralOptionsPanel = createElement('div'),
-			}) as HTMLHarmonyPanelElement,
+			}),
 		});
 
 		/**************** misc options ****************/
@@ -107,7 +107,7 @@ export class OptionsPanel extends DynamicPanel {
 		this.#htmlLanguageSelector = createElement('select', {
 			class: 'language-selector',
 			$input: () => OptionsManager.setItem('app.lang', this.#htmlLanguageSelector!.value),
-		}) as HTMLSelectElement;
+		});
 		OptionsManagerEvents.addEventListener('app.lang', (event: Event) => this.#htmlLanguageSelector!.value = (event as CustomEvent<OptionsManagerEvent<string>>).detail.value);
 
 		const languageAuthors = createElement('div', { class: 'option-language-authors' });
@@ -121,7 +121,7 @@ export class OptionsPanel extends DynamicPanel {
 		htmlLanguage.append(htmlLanguageLabel, this.#htmlLanguageSelector, languageAuthors);
 		this.#htmlColorPicker = createElement('harmony-color-picker', {
 			$change: (event: CustomEvent) => OptionsManager.setItem('app.backgroundcolor', (event).detail.hex.toUpperCase()),
-		}) as HTMLHarmonyColorPickerElement;
+		});
 
 		this.#htmlCSSTheme = createElement('harmony-radio', {
 			parent: htmlMiscOptions,
@@ -135,7 +135,7 @@ export class OptionsPanel extends DynamicPanel {
 					OptionsManager.setItem('app.css.theme', (event).detail.value);
 				}
 			},
-		}) as HTMLHarmonyRadioElement;
+		});
 
 		createElement('harmony-radio', {
 			parent: htmlMiscOptions,
@@ -157,13 +157,13 @@ export class OptionsPanel extends DynamicPanel {
 		this.#htmlMuteSounds = createElement('harmony-switch', {
 			'data-i18n': '#mute_sounds',
 			$change: () => OptionsManager.setItem('app.audio.mute.master', this.#htmlMuteSounds.state),
-		}) as HTMLHarmonySwitchElement;
+		});
 		OptionsManagerEvents.addEventListener('app.audio.mute.master', (event: Event) => this.#htmlMuteSounds.state = (event as CustomEvent<OptionsManagerEvent<boolean>>).detail.value);
 
 		const htmlSpeech: HTMLHarmonySwitchElement = createElement('harmony-switch', {
 			'data-i18n': '#speech_recognition',
 			$change: () => OptionsManager.setItem('app.usespeechrecognition', htmlSpeech.state),
-		}) as HTMLHarmonySwitchElement;
+		});
 		OptionsManagerEvents.addEventListener('app.usespeechrecognition', (event: Event) => htmlSpeech.state = (event as CustomEvent<OptionsManagerEvent<boolean>>).detail.value);
 
 		createElement('div', {
@@ -203,8 +203,8 @@ export class OptionsPanel extends DynamicPanel {
 			},
 			$focus: () => Controller.dispatchEvent('initmaplist'),
 			$keydown: (event: MouseEvent) => event.stopPropagation(),
-		}) as HTMLInputElement;
-		const htmlMapList: HTMLDataListElement = createElement('datalist', { id: 'loadout-application-map-list' }) as HTMLDataListElement;
+		});
+		const htmlMapList: HTMLDataListElement = createElement('datalist', { id: 'loadout-application-map-list' });
 		htmlMap.append(htmlMapLabel, htmlMapInput, htmlMapList);
 
 		//htmlMiscOptions.append(htmlShowCompetitiveStage, this.#htmlMuteSounds, htmlSpeechContainer, htmlEffectSpeed, htmlMap);
@@ -221,7 +221,7 @@ export class OptionsPanel extends DynamicPanel {
 			parent: htmlVideoOptions,
 			'data-i18n': '#record_video',
 			$change: (event: CustomEvent<HarmonySwitchChange>) => Controller.dispatchEvent('togglevideo', { detail: event.detail.state as boolean }),
-		}) as HTMLHarmonySwitchElement;
+		});
 
 		const htmlRecordVideoSize = createElement('div');
 		const htmlRecordVideoSizeLabel = createElement('label', { class: 'space-after', i18n: '#picture_size' });
@@ -271,7 +271,7 @@ export class OptionsPanel extends DynamicPanel {
 							return;
 						}
 						for (const name of shaders) {
-							const option = createElement('option', { innerHTML: name, value: name }) as HTMLOptionElement;
+							const option = createElement('option', { innerHTML: name, value: name });
 							this.#htmlShaderToyList?.append(option);
 						}
 					});
@@ -301,7 +301,7 @@ export class OptionsPanel extends DynamicPanel {
 				createElement('label', { class: 'space-after', i18n: '#shadertoy' }),
 				this.#htmlShaderToyList = createElement('select', {
 					$change: (event: Event) => Controller.dispatchEvent('setbackgroundtype', { detail: { type: BackgroundType.ShaderToy, param: (event.target as HTMLSelectElement).value } }),
-				}) as HTMLSelectElement,
+				}),
 				//this.#htmlShaderToyLink = createElement('a', { target: '_blank' }) as HTMLLinkElement,
 			],
 		});
@@ -348,7 +348,7 @@ export class OptionsPanel extends DynamicPanel {
 						}),
 						this.#htmlBadgeLevel = createElement('select', {
 							$change: () => Controller.dispatchEvent('showbadge', { detail: { tier: Number(this.#htmlBadgeTier.value), level: Number(this.#htmlBadgeLevel.value) } }),
-						}) as HTMLSelectElement,
+						}),
 					],
 				}),
 				createElement('label', {
@@ -358,7 +358,7 @@ export class OptionsPanel extends DynamicPanel {
 						}),
 						this.#htmlBadgeTier = createElement('select', {
 							$change: () => Controller.dispatchEvent('showbadge', { detail: { tier: Number(this.#htmlBadgeTier.value), level: Number(this.#htmlBadgeLevel.value) } }),
-						}) as HTMLSelectElement,
+						}),
 					],
 				}),
 			]
@@ -398,7 +398,7 @@ export class OptionsPanel extends DynamicPanel {
 			'data-i18n': '#camera_options'
 		});
 
-		const cameraTypeRadioGroup = createElement('harmony-radio') as HTMLHarmonyRadioElement;
+		const cameraTypeRadioGroup = createElement('harmony-radio');
 		const cameraTypeOrbit = createElement('button', { i18n: '#camera_type_orbit', value: CameraType.Orbit });
 		const cameraTypeFreefly = createElement('button', { i18n: '#camera_type_freefly', value: CameraType.FreeFly });
 		const cameraTypeFps = createElement('button', { i18n: '#camera_type_fps', value: CameraType.FirstPerson });
@@ -430,7 +430,7 @@ export class OptionsPanel extends DynamicPanel {
 				htmlOrtho = createElement('harmony-switch', {
 					'data-i18n': '#orthorgraphic_view',
 					$change: () => OptionsManager.setItem('app.cameras.orbit.orthographic', htmlOrtho.state),
-				}) as HTMLHarmonySwitchElement,
+				}),
 			],
 		});
 		OptionsManagerEvents.addEventListener('app.cameras.orbit.orthographic', (event: Event) => htmlOrtho.state = (event as CustomEvent).detail.value);
@@ -445,8 +445,8 @@ export class OptionsPanel extends DynamicPanel {
 					min: 10,
 					max: 120,
 					$input: (event: InputEvent) => OptionsManager.setItem('app.cameras.orbit.verticalfov', (event.target as HTMLInputElement).value),
-				}) as HTMLInputElement,
-				this.#htmlVerticalFovValue = createElement('label') as HTMLLabelElement,
+				}),
+				this.#htmlVerticalFovValue = createElement('label'),
 			],
 		});
 
@@ -458,7 +458,7 @@ export class OptionsPanel extends DynamicPanel {
 				htmlFreeRotation = createElement('harmony-switch', {
 					'data-i18n': '#free_rotation',
 					$change: (event: CustomEvent) => OptionsManager.setItem('app.cameras.orbit.polarrotation', (event.target as HTMLHarmonySwitchElement).state),
-				}) as HTMLHarmonySwitchElement,
+				}),
 			],
 		});
 		OptionsManagerEvents.addEventListener('app.cameras.orbit.polarrotation', (event: Event) => htmlFreeRotation.state = (event as CustomEvent).detail.value);
@@ -471,7 +471,7 @@ export class OptionsPanel extends DynamicPanel {
 				htmlReplicate = createElement('harmony-switch', {
 					'data-i18n': '#replicate_camera',
 					$change: (event: CustomEvent) => OptionsManager.setItem('app.cameras.orbit.replicate', (event.target as HTMLHarmonySwitchElement).state),
-				}) as HTMLHarmonySwitchElement,
+				}),
 			],
 		});
 		OptionsManagerEvents.addEventListener('app.cameras.orbit.replicate', (event: Event) => htmlReplicate.state = (event as CustomEvent).detail.value);
@@ -499,7 +499,7 @@ export class OptionsPanel extends DynamicPanel {
 				'has-header': 0,
 				adoptStyles: [optionsCSS],
 				child: htmlGraphicOptionsPanel = createElement('div'),
-			}) as HTMLHarmonyPanelElement,
+			}),
 		});
 
 		const htmlGraphicOptions = createElement('group', { i18n: { title: '#general', }, class: 'graphic-options', parent: htmlGraphicOptionsPanel, });
@@ -510,7 +510,7 @@ export class OptionsPanel extends DynamicPanel {
 				'data-i18n': label,
 				parent: parent,
 				$change: () => OptionsManager.setItem(optionName, sw.state),
-			}) as HTMLHarmonySwitchElement;
+			});
 			OptionsManagerEvents.addEventListener(optionName, (event: Event) => { sw.state = (event as CustomEvent).detail.value });
 		}
 
@@ -530,7 +530,7 @@ export class OptionsPanel extends DynamicPanel {
 				}),
 				htmlShadowQuality = createElement('select', {
 					$input: () => OptionsManager.setItem('engine.shadows.quality', htmlShadowQuality.value)
-				}) as HTMLSelectElement,
+				}),
 			]
 		});
 		const qualities: Record<string, string> = {
@@ -677,7 +677,7 @@ export class OptionsPanel extends DynamicPanel {
 				showHiddenCharacters = createElement('harmony-switch', {
 					'data-i18n': '#show_hidden_characters',
 					$change: () => OptionsManager.setItem('app.characters.showhidden', showHiddenCharacters.state),
-				}) as HTMLHarmonySwitchElement,
+				}),
 				createElement('harmony-file-input', {
 					'data-i18n': '#import_image',
 					hidden: !TESTING,
@@ -763,9 +763,9 @@ export class OptionsPanel extends DynamicPanel {
 					i18n: '#scene_explorer',
 					id: '#scene_explorer',
 					child: sceneExplorerElement,
-				}) as HTMLHarmonyPanelElement,
-			}) as HTMLHarmonyPanelElement,
-		}) as HTMLHarmonyTabElement;
+				}),
+			}),
+		});
 
 
 		const callback: IntersectionObserverCallback = (entries) => {
@@ -833,11 +833,11 @@ export class OptionsPanel extends DynamicPanel {
 						this.#htmlOverrideGameModels = createElement('harmony-switch', {
 							'data-i18n': '#override_game_models',
 							$change: () => OptionsManager.setItem('app.repositories.import.overridemodels', this.#htmlOverrideGameModels!.state),
-						}) as HTMLHarmonySwitchElement,
+						}),
 					],
 				}),
 			]
-		}) as HTMLHarmonyTabElement;
+		});
 
 		OptionsManagerEvents.addEventListener('app.repositories.import.overridemodels', (event: Event) => this.#htmlOverrideGameModels!.state = (event as CustomEvent).detail.value);
 
@@ -889,7 +889,7 @@ export class OptionsPanel extends DynamicPanel {
 		while (langName = arr.shift()) {
 			const langCaption = langs[langName];
 
-			const option = createElement('option', { value: langName, innerText: langCaption }) as HTMLOptionElement;
+			const option = createElement('option', { value: langName, innerText: langCaption });
 			this.#htmlLanguageSelector?.appendChild(option);
 			if (currentlang == langName) {
 				option.selected = true;
@@ -929,7 +929,7 @@ export class OptionsPanel extends DynamicPanel {
 					id: 'character-disposition-select',
 					$change: (event: Event) => Tf2CharacterManager.useDisposition((event.target as HTMLSelectElement).value),
 					//$click: (event: Event) => Tf2CharacterManager.useDisposition((event.target as HTMLSelectElement).value),
-				}) as HTMLSelectElement,
+				}),
 			],
 
 		})
@@ -937,7 +937,7 @@ export class OptionsPanel extends DynamicPanel {
 
 		//for (let i = 0; i < this.#charactersDispositions.length; i++) {
 		for (const [position] of Tf2CharacterManager.getSlotsPositions()) {
-			const option: HTMLOptionElement = createElement('option') as HTMLOptionElement;
+			const option: HTMLOptionElement = createElement('option');
 			select.append(option);
 			option.innerText = position;
 			option.value = position;

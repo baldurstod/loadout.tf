@@ -112,25 +112,25 @@ export class ApplicationPanel {
 					events: {
 						change: () => OptionsManager.setItem('app.objexporter.exporttextures', this.#html3DExportTexture!.state),
 					}
-				}) as HTMLHarmonySwitchElement,
+				}),
 				this.#html3DSingleMesh = createElement('harmony-switch', {
 					'data-i18n': '#single_mesh',
 					events: {
 						change: () => OptionsManager.setItem('app.objexporter.singlemesh', this.#html3DSingleMesh!.state),
 					}
-				}) as HTMLHarmonySwitchElement,
+				}),
 				this.#html3DSmoothMesh = createElement('harmony-switch', {
 					'data-i18n': '#smooth_mesh',
 					events: {
 						change: () => OptionsManager.setItem('app.objexporter.subdivide', this.#html3DSmoothMesh!.state),
 					}
-				}) as HTMLHarmonySwitchElement,
+				}),
 				this.#html3DShowDialog = createElement('harmony-switch', {
 					'data-i18n': '#show_this_dialog',
 					events: {
 						change: () => OptionsManager.setItem('app.objexporter.askoptions', this.#html3DShowDialog!.state),
 					}
-				}) as HTMLHarmonySwitchElement,
+				}),
 				createElement('button', {
 					i18n: '#export_for_3d_print',
 					events: {

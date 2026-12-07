@@ -61,7 +61,7 @@ export class WarpaintPanel extends DynamicPanel {
 								this.#paintsDivHeaderWearSelect = createElement('select', {
 									value: '0',
 									$input: (event: Event) => this.#handleWearChangeClick(Number((event.target as HTMLSelectElement).value)),
-								}) as HTMLSelectElement,
+								}),
 							],
 						}),
 						createElement('div', {
@@ -74,7 +74,7 @@ export class WarpaintPanel extends DynamicPanel {
 										this.#refreshWarpaintFilter();
 									},
 									//$keydown: (event: Event) => event.stopPropagation(),
-								}) as HTMLInputElement,
+								}),
 							],
 						}),
 						createElement('div', {
@@ -89,7 +89,7 @@ export class WarpaintPanel extends DynamicPanel {
 												this.#pushSeed(seed);
 												this.#setWarpaintSeed(seed);
 											},
-										}) as HTMLInputElement,
+										}),
 										createElement('div', {
 											innerHTML: undoSVG,
 											$click: () => this.#previousSeed(),
@@ -117,7 +117,7 @@ export class WarpaintPanel extends DynamicPanel {
 												this.#filter.teamColoredOnly = (event.target as HTMLInputElement).checked;
 												this.#refreshWarpaintFilter();
 											},
-										}) as HTMLInputElement,
+										}),
 									],
 								}),
 							],
@@ -270,7 +270,7 @@ export class WarpaintPanel extends DynamicPanel {
 				child: warpaintImage = createElement('img', {
 					class: 'warpaint-img',
 					'data-warpaint-url': warpaintPics[warpaintName],
-				}) as HTMLImageElement,
+				}),
 				$click: (event: Event) => { this.#handleWarpaintClick(Number(warpaintId)); event.stopPropagation(); },
 			});
 

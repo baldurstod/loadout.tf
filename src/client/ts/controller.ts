@@ -106,7 +106,7 @@ export enum ProductFilterAttribute {
 }
 
 // Same as CustomEventInit with required detail
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 export interface ControllerEventInit<T = any> extends EventInit {
 	detail: T;
 }

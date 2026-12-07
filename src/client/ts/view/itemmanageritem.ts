@@ -225,7 +225,7 @@ export class ItemManagerItem/*TODO: rename class*/ extends HTMLElement {
 			detailWorkshopLink.target = '_blank';
 			this.#detail!.append(detailWorkshopLink);
 
-			const creator = item.getDefinition().creator;
+			const creator = item.getDefinition().creator as string | undefined;
 			if (creator) {
 				const detailCreatorLink = createElement('a', { class: 'detail-wiki-link capitalize', i18n: '#creator' }) as HTMLAnchorElement;
 				detailCreatorLink.href = encodeURI(`${STEAM_PROFILE_URL}${creator}`);
@@ -274,7 +274,7 @@ export class ItemManagerItem/*TODO: rename class*/ extends HTMLElement {
 					Tf2LoadoutController.dispatchEvent('itempinned', { detail: { item: this.#item, pinned: event.detail.state! } })
 				}
 			},
-		}) as HTMLHarmonySwitchElement;
+		});
 		this.#detail!.append(this.#htmlPinned);
 	}
 
@@ -312,7 +312,7 @@ export class ItemManagerItem/*TODO: rename class*/ extends HTMLElement {
 		this.setAttribute('title', this.#item!.name);
 		this.addEventListener('mouseover', () => { this.#showDetail(); });
 		this.addEventListener('mouseleave', () => { this.hideDetail(); });
-		this.#itemIconDiv = createElement('img', { class: 'item-image', parent: this, }) as HTMLImageElement;
+		this.#itemIconDiv = createElement('img', { class: 'item-image', parent: this, });
 		this.#itemNameDiv = createElement('div', { class: 'item-name', parent: this, });
 
 		const itemTemplate = this.#item!;

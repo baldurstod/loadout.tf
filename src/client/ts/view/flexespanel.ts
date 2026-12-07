@@ -58,7 +58,7 @@ export class FlexesPanel extends DynamicPanel {
 						input: () => { void character.setFlexControllerValue(controllerName, Number(htmlControllerInput.value) * 0.01) },
 					},
 					innerText: controllerName,
-				}) as HTMLInputElement;
+				});
 
 				htmlController.append(htmlControllerInput);
 			}

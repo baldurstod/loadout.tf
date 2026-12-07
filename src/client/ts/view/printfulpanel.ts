@@ -349,12 +349,12 @@ export class PrintfulPanel extends DynamicPanel {
 	}
 
 	#initSelectProductTab(): HTMLHarmonyTabElement {
-		const htmlProductSelectionTab = createElement('harmony-tab', { 'data-i18n': '#select_product', class: 'printful-product-tab' }) as HTMLHarmonyTabElement;
+		const htmlProductSelectionTab = createElement('harmony-tab', { 'data-i18n': '#select_product', class: 'printful-product-tab' });
 
 		this.#htmlCategories = createElement('harmony-menu', {
 			parent: htmlProductSelectionTab,
 			class: 'categories',
-		}) as HTMLHarmonyMenuElement;
+		});
 
 		const products = createElement('div', {
 			class: 'products',
@@ -373,7 +373,7 @@ export class PrintfulPanel extends DynamicPanel {
 									'@placeholder': 'T-Shirt, Mug, Pullover, Hat',
 									// eslint-disable-next-line @typescript-eslint/no-misused-promises
 									$input: (event: InputEvent) => this.#setNameFilter((event.target as HTMLInputElement).value),
-								}) as HTMLInputElement,
+								}),
 							],
 						}),
 						this.#htmlColorFiltersContainer = createElement('div', { class: 'colors', }),
@@ -400,7 +400,7 @@ export class PrintfulPanel extends DynamicPanel {
 									}
 								},
 							}
-						}) as HTMLSelectElement,
+						}),
 					],
 				}),
 				//				this.#htmlProductsList = createElement('div', {}),
@@ -413,7 +413,7 @@ export class PrintfulPanel extends DynamicPanel {
 							events: {
 								change: () => this.#selectVariant(Number(this.#htmlVariants!.selectedOptions[0].value))
 							}
-						}) as HTMLSelectElement,
+						}),
 					],
 				}),
 				*/
@@ -426,7 +426,7 @@ export class PrintfulPanel extends DynamicPanel {
 						this.#htmlTechniques = createElement('harmony-radio', {
 							disabled: true,
 							$change: (event: CustomEvent) => event.detail.state && this.#selectTechnique(event.detail.value)
-						}) as HTMLHarmonyRadioElement,
+						}),
 					],
 				}),
 				*/
@@ -457,7 +457,7 @@ export class PrintfulPanel extends DynamicPanel {
 					this.#productFilter.colors.set(filter.color, !this.#productFilter.colors.get(filter.color));
 					void this.#applyProductFilter();
 				},
-			}) as HTMLHarmonyToggleButtonElement;
+			});
 
 			this.#htmlColorFilters.set(filter.color, htmlColor);
 		}
@@ -487,12 +487,12 @@ export class PrintfulPanel extends DynamicPanel {
 				this.#htmlPlacements = createElement('harmony-radio', {
 					class: 'placements',
 					$change: (event: CustomEvent) => event.detail.state && this.#selectPlacement(event.detail.value)
-				}) as HTMLHarmonyRadioElement,
+				}),
 				htmlTemplate = createElement('div', {
 					class: 'printful-template-container',
 				}),
 			]
-		}) as HTMLHarmonyTabElement;
+		});
 		/*let htmlRefreshTemplate = createElement('button', {
 			i18n:'#refresh_template',
 			parent: htmlTemplate,
@@ -554,7 +554,7 @@ export class PrintfulPanel extends DynamicPanel {
 								this.#htmlTechniques = createElement('harmony-radio', {
 									disabled: true,
 									$change: (event: CustomEvent) => event.detail.state && this.#selectTechnique(event.detail.value)
-								}) as HTMLHarmonyRadioElement,
+								}),
 							],
 						}),
 
@@ -568,7 +568,7 @@ export class PrintfulPanel extends DynamicPanel {
 							i18n: '#remove_placement',
 							help: '#help_printful_remove_placement',
 							$click: () => this.#setPlacementSource(PlacementSource.None),
-						}) as HTMLButtonElement,
+						}),
 
 						this.#htmlTemplateRegeneratePlacement = createElement('button', {
 							class: 'regenerate-placement',
@@ -577,7 +577,7 @@ export class PrintfulPanel extends DynamicPanel {
 								this.#productPreset.getSelectedPreset().regeneratePlacement();
 								void this.#generateTemplates();
 							},
-						}) as HTMLButtonElement,
+						}),
 
 						this.#htmlTemplateControlTransparent = createElement('harmony-switch', {
 							'data-i18n': '#transparent_background',
@@ -586,7 +586,7 @@ export class PrintfulPanel extends DynamicPanel {
 							events: {
 								change: (event: Event) => this.#setTemplateTransparent((event.target as HTMLHarmonySwitchElement).state as boolean),
 							},
-						}) as HTMLHarmonySwitchElement,
+						}),
 						/*
 						createElement('label', {
 							childs: [
@@ -621,7 +621,7 @@ export class PrintfulPanel extends DynamicPanel {
 											}
 										},
 									},
-								}) as HTMLHarmonyRadioElement,
+								}),
 							],
 						}),
 
@@ -634,7 +634,7 @@ export class PrintfulPanel extends DynamicPanel {
 							'input-step': 0.01,
 							value: '1',
 							$input: (event: Event) => this.#setTemplateScale(Number((event.target as HTMLInputElement).value)),
-						}) as HTMLHarmonySliderElement,
+						}),
 
 						this.#htmlTemplateControlWidth = createElement('harmony-slider', {
 							label: '#image_width',
@@ -649,7 +649,7 @@ export class PrintfulPanel extends DynamicPanel {
 								this.#setTemplateWidth(Number((event.target as HTMLInputElement).value));
 								void this.#generateTemplates();
 							},
-						}) as HTMLHarmonySliderElement,
+						}),
 
 						this.#htmlTemplateControlHeight = createElement('harmony-slider', {
 							label: '#image_height',
@@ -664,7 +664,7 @@ export class PrintfulPanel extends DynamicPanel {
 								this.#setTemplateHeight(Number((event.target as HTMLInputElement).value));
 								void this.#generateTemplates();
 							},
-						}) as HTMLHarmonySliderElement,
+						}),
 
 						this.#htmlTemplateControlRotation = createElement('harmony-slider', {
 							label: '#image_rotation',
@@ -678,7 +678,7 @@ export class PrintfulPanel extends DynamicPanel {
 								this.#setTemplateRotation(Number((event.target as HTMLInputElement).value) * DEG_TO_RAD);
 								void this.#generateTemplates();
 							},
-						}) as HTMLHarmonySliderElement,
+						}),
 
 						this.#htmlTemplateControlHorizontalGap = createElement('harmony-slider', {
 							label: '#horizontal_gap',
@@ -690,7 +690,7 @@ export class PrintfulPanel extends DynamicPanel {
 							value: '0',
 							hidden: true,
 							$input: (event: Event) => this.#setTemplateHorizontalGap(Number((event.target as HTMLInputElement).value) * 0.01),
-						}) as HTMLHarmonySliderElement,
+						}),
 
 						this.#htmlTemplateControlVerticalGap = createElement('harmony-slider', {
 							label: '#vertical_gap',
@@ -702,7 +702,7 @@ export class PrintfulPanel extends DynamicPanel {
 							value: '0',
 							hidden: true,
 							$input: (event: Event) => this.#setTemplateVerticalGap(Number((event.target as HTMLInputElement).value) * 0.01),
-						}) as HTMLHarmonySliderElement,
+						}),
 
 
 						this.#htmlSymmetry = createElement('label', {
@@ -732,13 +732,13 @@ export class PrintfulPanel extends DynamicPanel {
 									events: {
 										input: (event: Event) => this.#setTemplateSpaceBetween(Number((event.target as HTMLInputElement).value)),
 									},
-								}) as HTMLInputElement,
+								}),
 								this.#htmlTemplateControlsSpaceBetweenInput = createElement('input', {
 									events: {
 										input: (event: Event) => this.#setTemplateSpaceBetween(Number((event.target as HTMLInputElement).value)),
 										keydown: (event: Event) => event.stopPropagation(),
 									},
-								}) as HTMLInputElement,
+								}),
 							],
 						}),
 						*/
@@ -776,7 +776,7 @@ export class PrintfulPanel extends DynamicPanel {
 					events: {
 						click: () => { void this.#createProduct() }
 					},
-				}) as HTMLButtonElement,
+				}),
 			]
 		});
 
@@ -804,7 +804,7 @@ export class PrintfulPanel extends DynamicPanel {
 								innerHTML: borderClearSVG,
 							}),
 							$change: () => this.#refreshTemplate(),
-						}) as HTMLHarmonyToggleButtonElement,
+						}),
 
 						this.#htmlPlacementSource = createElement('harmony-radio', {
 							class: 'placement-source',
@@ -813,21 +813,21 @@ export class PrintfulPanel extends DynamicPanel {
 									i18n: '#remove_placement',
 									help: '#help_printful_remove_placement',
 									value: PlacementSource.None,
-								}) as HTMLButtonElement,
+								}),
 								createElement('button', {
 									i18n: '#use_placement',
 									help: '#help_printful_use_placement',
 									value: PlacementSource.Scene,
-								}) as HTMLButtonElement,
+								}),
 								/*
 								createElement('button', {
 									i18n: '#use_image',
 									value: PlacementSource.Image,
-								}) as HTMLButtonElement,
+								}),
 								*/
 							],
 							$change: (event: CustomEvent) => { if (event.detail.state) { this.#setPlacementSource(event.detail.value) } },
-						}) as HTMLHarmonyRadioElement,
+						}),
 						this.#htmlTemplateCameraControls = createElement('div', {
 							class: 'printful-camera-controls-outer',
 							child: createElement('div', {
@@ -963,9 +963,9 @@ export class PrintfulPanel extends DynamicPanel {
 
 			$wheel: (event: WheelEvent) => this.#moveTemplate(0, event.deltaY * 0.01 * MOVE_SCALE, 0),
 			childs: [
-				this.#htmlTemplateCanvasBackground = createElement('canvas') as HTMLCanvasElement,
-				this.#htmlTemplateCanvas = createElement('canvas') as HTMLCanvasElement,
-				this.#htmlTemplateCanvasForeground = createElement('canvas') as HTMLCanvasElement,
+				this.#htmlTemplateCanvasBackground = createElement('canvas'),
+				this.#htmlTemplateCanvas = createElement('canvas'),
+				this.#htmlTemplateCanvasForeground = createElement('canvas'),
 				//this.#htmlTemplateCameraControls,
 				this.#htmlManipulator = createElement('harmony-2d-manipulator', {
 					'resize-origin': 'center',
@@ -989,7 +989,7 @@ export class PrintfulPanel extends DynamicPanel {
 							this.#updatePatternInputs(event.detail, template);
 						}
 					},
-				}) as HTMLHarmony2dManipulatorElement,
+				}),
 			]
 		});
 		this.#htmlTemplateCanvasBackgroundCtx = this.#htmlTemplateCanvasBackground.getContext('2d');
@@ -1080,7 +1080,7 @@ export class PrintfulPanel extends DynamicPanel {
 	}
 
 	#initProductTab(): HTMLHarmonyTabElement {
-		this.#htmlProductTab = createElement('harmony-tab', { 'data-i18n': '#product', 'disabled': true }) as HTMLHarmonyTabElement;
+		this.#htmlProductTab = createElement('harmony-tab', { 'data-i18n': '#product', 'disabled': true });
 
 		this.#htmlCreateProductSuccess = createElement('div', { i18n: '#product_successfully_created', class: 'printful-product-created', parent: this.#htmlProductTab, hidden: true });
 		this.#htmlCreateProducts = createElement('div', { class: 'printful-products-list', parent: this.#htmlProductTab });
@@ -2236,7 +2236,7 @@ export class PrintfulPanel extends DynamicPanel {
 							innerText: technique.displayName,
 							value: technique.key,
 							parent: this.#htmlTechniques,
-						}) as HTMLOptionElement;
+						}) ;
 						 */
 
 
@@ -2275,11 +2275,11 @@ export class PrintfulPanel extends DynamicPanel {
 							}),
 						],
 						$change: (event: Event) => this.#lockPlacement(placement.getPlacement(), (event.target as HTMLHarmonyToggleButtonElement).state),
-					}) as HTMLHarmonyToggleButtonElement,
+					}),
 				],
 				value: placement.getPlacement(),
 				parent: this.#htmlPlacements,
-			}) as HTMLButtonElement;
+			});
 
 			if (!firstPlacement) {
 				firstPlacement = placement;
@@ -2411,7 +2411,7 @@ export class PrintfulPanel extends DynamicPanel {
 				value: product.id,
 				parent: this.#htmlProducts,
 
-			}) as HTMLOptionElement;
+			});
 			const htmlProduct = createElement('printful-product', {
 				innerText: product.name,
 				value: product.id,
@@ -2674,7 +2674,7 @@ async function getImage(src: string): Promise<HTMLImageElement> {
  * @returns image
  */
 export function imageBitmapToImage(bitmap: ImageBitmap, image = new Image()): HTMLImageElement {
-	const canvas = createElement('canvas', { width: bitmap.width, height: bitmap.height }) as HTMLCanvasElement;
+	const canvas = createElement('canvas', { width: bitmap.width, height: bitmap.height });
 	const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
 	/*
 	canvas.width = bitmap.width;

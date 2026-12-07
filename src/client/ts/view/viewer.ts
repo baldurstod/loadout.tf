@@ -86,8 +86,8 @@ export class Viewer {
 
 		this.#cropTool.setCanvas(this.#mainCanvas!.canvas);
 		this.#cropTool.addEventListener('cancel', () => this.#cropPictureCancel());
-		this.#cropTool.addEventListener('enter', event => this.#cropPictureToClipBoard(event.detail));
-		this.#cropTool.addEventListener('toolbarclick', event => this.#cropPictureToolbar(event.detail));
+		this.#cropTool.addEventListener('enter', event => { void this.#cropPictureToClipBoard(event.detail) });
+		this.#cropTool.addEventListener('toolbarclick', event => { void this.#cropPictureToolbar(event.detail) });
 
 		if (this.#mainCanvas) {
 			this.#htmlCanvas = this.#mainCanvas.canvas;
@@ -464,7 +464,7 @@ export class Viewer {
 		this.#cropTool.hide();
 	}
 
-	async #cropPictureCancel(): Promise<void> {
+	#cropPictureCancel(): void {
 		this.#finishCropPicture();
 	}
 
@@ -504,16 +504,16 @@ export class Viewer {
 		console.log(detail);
 		switch (detail.action) {
 			case 'save':
-				this.#cropPictureToFile(detail);
+				await this.#cropPictureToFile(detail);
 				break;
 			case 'copy':
-				this.#cropPictureToClipBoard(detail);
+				await this.#cropPictureToClipBoard(detail);
 				break;
 		}
 	}
 
 	async #copyPicture(top?: number, left?: number, width?: number, height?: number): Promise<void> {
-		const value = this.#getPictureSize();
+		//const value = this.#getPictureSize();
 		this.#showHighLights(false);
 		const blob = await Graphics.exportCanvasToBlob(MAIN_CANVAS, {
 			top,

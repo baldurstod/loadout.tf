@@ -116,7 +116,7 @@ export class PrintfulProductElement extends HTMLElement {
 		this.#htmlProductImage = createElement('img', {
 			class: 'image',
 			parent: this.#shadowRoot,
-		}) as HTMLImageElement;
+		});
 
 		this.#htmlProductName = createElement('div', {
 			class: 'name',
