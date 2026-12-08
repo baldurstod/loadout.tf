@@ -2,11 +2,12 @@ import { vec3 } from 'gl-matrix';
 import { CanvasAttributes, CanvasLayout, CanvasView, clamp, Composer, CrosshatchPass, FullScreenQuad, GrainPass, Graphics, GraphicsEvents, MeshFlatMaterial, OldMoviePass, OrbitGizmo, PalettePass, PixelatePass, RenderPass, SaturatePass, setCustomIncludeSource, ShaderManager, ShaderToyMaterial, ShaderType, SketchPass, TextureManager, WebGLStats } from 'harmony-3d';
 import { CropTool, CropToolSizeEvent, CropToolToolbarEvent } from 'harmony-3d-utils';
 import { addNotificationI18n, NotificationType, OptionsManager, OptionsManagerEvent, OptionsManagerEvents, saveFile, ShortcutHandler, writeBlobToClipboard } from 'harmony-browser-utils';
-import { cancelSVG, contentCopySVG, saveSVG } from 'harmony-svg';
+import { cancelSVG, contentCopySVG, saveSVG, videocamSVG } from 'harmony-svg';
 import { JSONObject } from 'harmony-types';
 import { createElement, createShadowRoot, display, txtToSVGImageElement } from 'harmony-ui';
 import { Tf2CharacterManager } from 'loadout';
 import viewerCSS from '../../css/viewer.css';
+import viewer2CSS from '../../css/viewer2.css';
 import { LOADOUT_LAYOUT, MAIN_CANVAS, RECORDER_DEFAULT_FILENAME, SHADERTOY_DIRECTORY } from '../constants';
 import { Controller, SetBackgroundType } from '../controller';
 import { BackgroundType } from '../enums';
@@ -34,26 +35,34 @@ export class Viewer {
 	#shaderToyBackground?: FullScreenQuad;
 	#pictureBackground?: FullScreenQuad;
 	#recording = false;
+	#recordingCrop = false;
 	#showFps = false;
 	#orbitGizmo = new OrbitGizmo();
 	#cropTool: CropTool;
+	#stopVideo?: ((filename: string) => void) | null;
+
 
 	constructor() {
 		this.#cropTool = new CropTool({
 			buttons: [
 				{
-					action: 'save',
-					content: txtToSVGImageElement(saveSVG)!,
+					name: 'save',
+					img: txtToSVGImageElement(saveSVG)!,
 				},
 				{
-					action: 'copy',
-					content: txtToSVGImageElement(contentCopySVG)!,
+					name: 'copy',
+					img: txtToSVGImageElement(contentCopySVG)!,
 				},
 				{
-					action: 'cancel',
-					content: txtToSVGImageElement(cancelSVG)!,
+					name: 'record',
+					img: txtToSVGImageElement(videocamSVG)!,
 				},
-			]
+				{
+					name: 'cancel',
+					img: txtToSVGImageElement(cancelSVG)!,
+				},
+			],
+			adoptStyle: viewer2CSS,
 		});
 		this.#initPostProcessing();
 		this.#initListeners();
@@ -135,9 +144,7 @@ export class Viewer {
 			}
 		});
 
-		Controller.addEventListener('togglevideo', (event: Event) => {
-			this.#toggleVideo((event as CustomEvent<boolean>).detail);
-		});
+		Controller.addEventListener('togglevideo', event => this.#toggleVideo((event as CustomEvent<boolean>).detail));
 
 		Controller.addEventListener('savepicture', () => { void this.#savePicture() });
 		Controller.addEventListener('croppicture', () => { void this.#cropPicture() });
@@ -402,8 +409,6 @@ export class Viewer {
 				));
 			}
 
-			console.info(coords);
-
 			const pos = vec3.create();
 			const mat = orbitCamera.getViewProjectionMatrix();
 
@@ -432,7 +437,6 @@ export class Viewer {
 					minY = pos[1];
 				}
 			}
-			console.info(minX, maxX, minY, maxY,);
 
 			// The coordinate are in -1..1 format. Normalize them in the 0..1 format
 			minX = clamp(minX * 0.5 + 0.5, 0, 1);
@@ -455,7 +459,10 @@ export class Viewer {
 			top,
 			width,
 			height,
+			resetButtons: true,
 		});
+
+		this.#cropTool.getButton('record')!.style = '';
 		Controller.dispatchEvent('hideui');
 	}
 
@@ -499,15 +506,40 @@ export class Viewer {
 		}
 	}
 
-	async #cropPictureToolbar(detail: CropToolToolbarEvent): Promise<void> {
+	async #cropPictureToVideoStart(detail: CropToolSizeEvent): Promise<void> {
+		this.#cropTool.disableInput();
+		this.#cropTool.hideAllButtons();
+		this.#cropTool.displayButton('record');
+		this.#cropTool.getButton('record')!.style = 'color: red;animation: recording 1s infinite;';
+		this.#stopVideo = await Graphics.exportCanvasToVideo(MAIN_CANVAS, {
+			top: detail.top,
+			left: detail.left,
+			width: detail.width,
+			height: detail.height,
+			bitsPerSecond: 5000000,
+		});
+	}
+
+	async #cropPictureToVideoStop(): Promise<void> {
 		this.#finishCropPicture();
-		console.log(detail);
-		switch (detail.action) {
+		this.#stopVideo?.(RECORDER_DEFAULT_FILENAME);
+	}
+
+	async #cropPictureToolbar(detail: CropToolToolbarEvent): Promise<void> {
+		switch (detail.name) {
 			case 'save':
 				await this.#cropPictureToFile(detail);
 				break;
 			case 'copy':
 				await this.#cropPictureToClipBoard(detail);
+				break;
+			case 'record':
+				if (this.#recordingCrop) {
+					await this.#cropPictureToVideoStop();
+				} else {
+					await this.#cropPictureToVideoStart(detail);
+				}
+				this.#recordingCrop = !this.#recordingCrop;
 				break;
 		}
 	}
