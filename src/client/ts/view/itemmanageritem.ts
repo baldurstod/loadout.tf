@@ -251,7 +251,7 @@ export class ItemManagerItem/*TODO: rename class*/ extends HTMLElement {
 			const divStattrak = createElement('input', {
 				class: 'capitalize',
 				i18n: { placeholder: '#stat_clock', },
-				$keydown: (event: MouseEvent) => event.stopPropagation(),
+				$keydown: event => event.stopPropagation(),
 			});
 			this.#detail!.append(divStattrak);
 			//divStattrak.itemName = item;
@@ -269,9 +269,9 @@ export class ItemManagerItem/*TODO: rename class*/ extends HTMLElement {
 			class: 'pin-switch',
 			'data-i18n': '#pin_item',
 			//$change: (event: CustomEvent<HarmonySwitchChange>) => Controller.dispatchEvent(new CustomEvent('itempinned', { detail: { id: this.#item.id, pinned: event.detail.state } })),
-			$change: (event: CustomEvent<HarmonySwitchChange>) => {
+			$change: event => {
 				if (this.#item) {
-					Tf2LoadoutController.dispatchEvent('itempinned', { detail: { item: this.#item, pinned: event.detail.state! } })
+					Tf2LoadoutController.dispatchEvent('itempinned', { detail: { item: this.#item, pinned: (event as CustomEvent<HarmonySwitchChange>).detail.state! } })
 				}
 			},
 		});

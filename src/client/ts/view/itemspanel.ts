@@ -115,23 +115,23 @@ export class ItemsPanel extends DynamicPanel {
 								createElement('button', {
 									'i18n': '#tournament_medals',
 									value: 'tournament',
-									$change: (event: CustomEvent) => Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.TournamentMedals, value: event.detail.state } }),
+									$change: event => Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.TournamentMedals, value: (event as CustomEvent).detail.state } }),
 								}),
 								createElement('button', {
 									'i18n': '#workshop',
 									value: 'workshop',
-									$change: (event: CustomEvent) => this.#setWorkshopFilter(event.detail.state),
+									$change: event => this.#setWorkshopFilter((event as CustomEvent).detail.state),
 								}),
 								createElement('button', {
 									'i18n': '#sfm',
 									value: 'sfm_workshop',
-									$change: (event: CustomEvent) => Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.SfmWorkshop, value: event.detail.state } }),
+									$change: event => Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.SfmWorkshop, value: (event as CustomEvent).detail.state } }),
 								}),
 							],
-							$change: (event: CustomEvent) => {
+							$change: event => {
 								const sources: Record<string, Tf2ItemSource> = { items: 'tf2', tournament: 'tf2', workshop: 'tf2workshop', sfm_workshop: 'sfmworkshop' };
-								if (event.detail.state) {
-									void this.#setSource(sources[event.detail.value]!);
+								if ((event as CustomEvent).detail.state) {
+									void this.#setSource(sources[(event as CustomEvent).detail.value]!);
 								}
 							},
 						}),
@@ -142,33 +142,33 @@ export class ItemsPanel extends DynamicPanel {
 								createElement('button', {
 									i18n: '#medals',
 									value: 'medals',
-									$change: (event: CustomEvent) => {
-										OptionsManager.setItem('app.items.filter.displaymedals', event.detail.state);
-										Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.DisplayMedals, value: event.detail.state } });
+									$change: event => {
+										OptionsManager.setItem('app.items.filter.displaymedals', (event as CustomEvent).detail.state);
+										Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.DisplayMedals, value: (event as CustomEvent).detail.state } });
 									},
 								}),
 								createElement('button', {
 									i18n: '#weapons',
 									value: 'weapons',
-									$change: (event: CustomEvent) => {
-										OptionsManager.setItem('app.items.filter.displayweapons', event.detail.state);
-										Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.DisplayWeapons, value: event.detail.state } });
+									$change: event => {
+										OptionsManager.setItem('app.items.filter.displayweapons', (event as CustomEvent).detail.state);
+										Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.DisplayWeapons, value: (event as CustomEvent).detail.state } });
 									},
 								}),
 								createElement('button', {
 									i18n: '#cosmetics',
 									value: 'cosmetics',
-									$change: (event: CustomEvent) => {
-										OptionsManager.setItem('app.items.filter.displaycosmetics', event.detail.state);
-										Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.DisplayCosmetics, value: event.detail.state } });
+									$change: event => {
+										OptionsManager.setItem('app.items.filter.displaycosmetics', (event as CustomEvent).detail.state);
+										Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.DisplayCosmetics, value: (event as CustomEvent).detail.state } });
 									},
 								}),
 								createElement('button', {
 									i18n: '#taunts',
 									value: 'taunts',
-									$change: (event: CustomEvent) => {
-										OptionsManager.setItem('app.items.filter.displaytaunts', event.detail.state);
-										Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.DisplayTaunts, value: event.detail.state } });
+									$change: event => {
+										OptionsManager.setItem('app.items.filter.displaytaunts', (event as CustomEvent).detail.state);
+										Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.DisplayTaunts, value: (event as CustomEvent).detail.state } });
 									},
 								}),
 							],
@@ -181,26 +181,26 @@ export class ItemsPanel extends DynamicPanel {
 									i18n: '#one_class',
 									value: 'one',
 									attributes: { selected: '' },
-									$change: (event: CustomEvent) => Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.ShowOneClass, value: event.detail.state } }),
+									$change: event => Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.ShowOneClass, value: (event as CustomEvent).detail.state } }),
 								}),
 								createElement('button', {
 									i18n: '#multi_classes',
 									value: 'multi',
 									attributes: { selected: '' },
-									$change: (event: CustomEvent) => Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.ShowMultiClass, value: event.detail.state } }),
+									$change: event => Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.ShowMultiClass, value: (event as CustomEvent).detail.state } }),
 								}),
 								createElement('button', {
 									i18n: '#all_classes',
 									value: 'all',
 									attributes: { selected: '' },
-									$change: (event: CustomEvent) => Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.ShowAllClass, value: event.detail.state } }),
+									$change: event => Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.ShowAllClass, value: (event as CustomEvent).detail.state } }),
 								})
 							],
 						}),
 						createElement('harmony-switch', {
 							class: 'large no-sfm-filter',
 							'data-i18n': '#show_selected_items_only',
-							$change: (event: CustomEvent) => Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.Selected, value: (event.target as HTMLHarmonySwitchElement).state } }),
+							$change: event => Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.Selected, value: (event.target as HTMLHarmonySwitchElement).state } }),
 						}),
 						createElement('harmony-switch', {
 							attributes: {
@@ -210,12 +210,12 @@ export class ItemsPanel extends DynamicPanel {
 							class: 'large no-sfm-filter',
 							'data-i18n': '#hide_conflicting_items',
 							state: undefined,
-							$change: (event: CustomEvent) => Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.HideConflict, value: (event.target as HTMLHarmonySwitchElement).state } }),
+							$change: event => Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.HideConflict, value: (event.target as HTMLHarmonySwitchElement).state } }),
 						}),
 						htmlSwitchFilterPerClass = createElement('harmony-switch', {
 							class: 'large no-sfm-filter',
 							'data-i18n': '#dont_filter_per_class',
-							$change: (event: CustomEvent) => Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.DoNotFilterPerClass, value: (event.target as HTMLHarmonySwitchElement).state } }),
+							$change: event => Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.DoNotFilterPerClass, value: (event.target as HTMLHarmonySwitchElement).state } }),
 						}),
 						htmlShowHalloween = createElement('harmony-switch', {
 							attributes: {
@@ -223,9 +223,9 @@ export class ItemsPanel extends DynamicPanel {
 							},
 							class: 'large no-sfm-filter',
 							'data-i18n': '#show_halloween_restricted_items',
-							$change: (event: CustomEvent<HarmonySwitchChange>) => {
-								OptionsManager.setItem('app.items.filter.halloween', event.detail.state);
-								Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.Halloween, value: event.detail.state } });
+							$change: event => {
+								OptionsManager.setItem('app.items.filter.halloween', (event as CustomEvent<HarmonySwitchChange>).detail.state);
+								Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.Halloween, value: (event as CustomEvent<HarmonySwitchChange>).detail.state } });
 							},
 						}),
 						htmlShowPaintable = createElement('harmony-switch', {
@@ -234,8 +234,8 @@ export class ItemsPanel extends DynamicPanel {
 							},
 							class: 'large no-sfm-filter',
 							'data-i18n': '#show_paintable_items',
-							$change: (event: CustomEvent<HarmonySwitchChange>) => {
-								OptionsManager.setItem('app.items.filter.paintable', (event.detail.state));
+							$change: event => {
+								OptionsManager.setItem('app.items.filter.paintable', ((event as CustomEvent<HarmonySwitchChange>).detail.state));
 								Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.Paintable, value: (event.target as HTMLHarmonySwitchElement).state } });
 							},
 						}),
@@ -245,9 +245,9 @@ export class ItemsPanel extends DynamicPanel {
 							},
 							class: 'large no-sfm-filter',
 							'data-i18n': '#show_warpaintable_items',
-							$change: (event: CustomEvent) => {
-								OptionsManager.setItem('app.items.filter.warpaintable', event.detail.state);
-								Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.Warpaintable, value: event.detail.state } });
+							$change: event => {
+								OptionsManager.setItem('app.items.filter.warpaintable', (event as CustomEvent).detail.state);
+								Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.Warpaintable, value: (event as CustomEvent<HarmonySwitchChange>).detail.state } });
 							},
 						}),
 					],

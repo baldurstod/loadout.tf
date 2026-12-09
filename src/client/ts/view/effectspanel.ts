@@ -85,17 +85,17 @@ export class EffectsPanel extends DynamicPanel {
 								createElement('harmony-switch', {
 									'data-i18n': '#killstreak_tier2',
 									class: 'tier-selector',
-									$change: (event: CustomEvent<HarmonySwitchChange>) => {
-										this.#killstreakHighGlow = event.detail.state as boolean;
+									$change: event => {
+										this.#killstreakHighGlow = (event as CustomEvent<HarmonySwitchChange>).detail.state as boolean;
 										this.#updateKillstreak();
 									},
 									state: true,
 								}),
 								htmlDecapitations = createElement('harmony-radio', {
 									class: 'decapitation',
-									$change: (event: CustomEvent) => {
-										if (event.detail.state) {
-											Controller.dispatchEvent('setdecapitationlevel', { detail: Number((event).detail.value) });
+									$change: event => {
+										if ((event as CustomEvent).detail.state) {
+											Controller.dispatchEvent('setdecapitationlevel', { detail: Number((event as CustomEvent).detail.value) });
 										}
 									},
 								}),
@@ -139,8 +139,8 @@ export class EffectsPanel extends DynamicPanel {
 			parent: this.getShadowRoot(),
 			class: 'display-offsets',
 			'data-i18n': '#show_offsets',
-			$change: (event: CustomEvent<HarmonySwitchChange>) => {
-				styleSheet.replaceSync(`*{--show-offsets: ${event.detail.state ? 1 : 0};}`);
+			$change: event => {
+				styleSheet.replaceSync(`*{--show-offsets: ${(event as CustomEvent<HarmonySwitchChange>).detail.state ? 1 : 0};}`);
 			},
 		});
 

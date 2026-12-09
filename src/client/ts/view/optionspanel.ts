@@ -120,7 +120,7 @@ export class OptionsPanel extends DynamicPanel {
 		});*/
 		htmlLanguage.append(htmlLanguageLabel, this.#htmlLanguageSelector, languageAuthors);
 		this.#htmlColorPicker = createElement('harmony-color-picker', {
-			$change: (event: CustomEvent) => OptionsManager.setItem('app.backgroundcolor', (event).detail.hex.toUpperCase()),
+			$change: event => OptionsManager.setItem('app.backgroundcolor', (event as CustomEvent).detail.hex.toUpperCase()),
 		});
 
 		this.#htmlCSSTheme = createElement('harmony-radio', {
@@ -130,9 +130,9 @@ export class OptionsPanel extends DynamicPanel {
 				createElement('button', { 'i18n': '#browser_theme', value: '' }),
 				createElement('button', { 'i18n': '#dark_theme', value: 'dark' }),
 			],
-			$change: (event: CustomEvent) => {
-				if (event.detail.state) {
-					OptionsManager.setItem('app.css.theme', (event).detail.value);
+			$change: event => {
+				if ((event as CustomEvent).detail.state) {
+					OptionsManager.setItem('app.css.theme', (event as CustomEvent).detail.value);
 				}
 			},
 		});
@@ -145,13 +145,13 @@ export class OptionsPanel extends DynamicPanel {
 				createElement('button', { 'i18n': '#infecteds', value: 'infected' }),
 			],
 			value: 'human',
-			$change: (event: CustomEvent<RadioChangedEventData>) => Tf2LoadoutController.dispatchEvent('usebots', { detail: event.detail.value as UsePlayerModels }),
+			$change: event => Tf2LoadoutController.dispatchEvent('usebots', { detail: (event as CustomEvent<RadioChangedEventData>).detail.value as UsePlayerModels }),
 		});
 
 		createElement('harmony-switch', {
 			parent: htmlMiscOptions,
 			'data-i18n': '#show_competitive_stage',
-			$change: (event: CustomEvent<HarmonySwitchChange>) => Controller.dispatchEvent('showcompetitivestage', { detail: event.detail.state as boolean }),
+			$change: event => Controller.dispatchEvent('showcompetitivestage', { detail: (event as CustomEvent<HarmonySwitchChange>).detail.state as boolean }),
 		});
 
 		this.#htmlMuteSounds = createElement('harmony-switch', {
@@ -196,13 +196,13 @@ export class OptionsPanel extends DynamicPanel {
 		const htmlMapLabel = createElement('label', { class: 'space-after', i18n: '#map' });
 		const htmlMapInput: HTMLInputElement = createElement('input', {
 			list: 'loadout-application-map-list',
-			$change: (event: InputEvent) => {
+			$change: event => {
 				(event.target as HTMLInputElement).blur();
 				//this.#mapStartup((event.target as HTMLInputElement).value);
 				Controller.dispatchEvent('changemap', { detail: (event.target as HTMLInputElement).value });
 			},
 			$focus: () => Controller.dispatchEvent('initmaplist'),
-			$keydown: (event: MouseEvent) => event.stopPropagation(),
+			$keydown: event => event.stopPropagation(),
 		});
 		const htmlMapList: HTMLDataListElement = createElement('datalist', { id: 'loadout-application-map-list' });
 		htmlMap.append(htmlMapLabel, htmlMapInput, htmlMapList);
@@ -220,7 +220,7 @@ export class OptionsPanel extends DynamicPanel {
 		createElement('harmony-switch', {
 			parent: htmlVideoOptions,
 			'data-i18n': '#record_video',
-			$change: (event: CustomEvent<HarmonySwitchChange>) => Controller.dispatchEvent('togglevideo', { detail: event.detail.state as boolean }),
+			$change: event => Controller.dispatchEvent('togglevideo', { detail: (event as CustomEvent<HarmonySwitchChange>).detail.state as boolean }),
 		});
 
 		const htmlRecordVideoSize = createElement('div');
@@ -228,7 +228,7 @@ export class OptionsPanel extends DynamicPanel {
 		const htmlRecordVideoSizeInput = createElement('input', {
 			list: 'loadout-application-options-size-list',
 			$input: (event: InputEvent) => OptionsManager.setItem('app.picture.size', (event.target as HTMLInputElement).value),
-			$keydown: (event: MouseEvent) => event.stopPropagation(),
+			$keydown: event => event.stopPropagation(),
 		});
 		const htmlRecordVideoSizeList = createElement('datalist', { id: 'loadout-application-options-size-list' });
 		const list = ['', '128*128', '184*184', '1600*900', '1920*1080', '2560*1440', '3840*2160'];
@@ -457,7 +457,7 @@ export class OptionsPanel extends DynamicPanel {
 			childs: [
 				htmlFreeRotation = createElement('harmony-switch', {
 					'data-i18n': '#free_rotation',
-					$change: (event: CustomEvent) => OptionsManager.setItem('app.cameras.orbit.polarrotation', (event.target as HTMLHarmonySwitchElement).state),
+					$change: event => OptionsManager.setItem('app.cameras.orbit.polarrotation', (event.target as HTMLHarmonySwitchElement).state),
 				}),
 			],
 		});
@@ -470,7 +470,7 @@ export class OptionsPanel extends DynamicPanel {
 			childs: [
 				htmlReplicate = createElement('harmony-switch', {
 					'data-i18n': '#replicate_camera',
-					$change: (event: CustomEvent) => OptionsManager.setItem('app.cameras.orbit.replicate', (event.target as HTMLHarmonySwitchElement).state),
+					$change: event => OptionsManager.setItem('app.cameras.orbit.replicate', (event.target as HTMLHarmonySwitchElement).state),
 				}),
 			],
 		});
@@ -957,7 +957,7 @@ export class OptionsPanel extends DynamicPanel {
 						type: 'number',
 					},
 					value: String(this.#customDisposition.countX),
-					$change: (event: InputEvent) => {
+					$change: event => {
 						this.#customDisposition.countX = Number((event.target as HTMLInputElement).value);
 						Tf2CharacterManager.refreshCustomDisposition(this.#customDisposition);
 					},
@@ -975,7 +975,7 @@ export class OptionsPanel extends DynamicPanel {
 						type: 'number',
 					},
 					value: String(this.#customDisposition.countY),
-					$change: (event: InputEvent) => {
+					$change: event => {
 						this.#customDisposition.countY = Number((event.target as HTMLInputElement).value);
 						Tf2CharacterManager.refreshCustomDisposition(this.#customDisposition);
 					},
@@ -993,7 +993,7 @@ export class OptionsPanel extends DynamicPanel {
 						type: 'number',
 					},
 					value: String(this.#customDisposition.countZ),
-					$change: (event: InputEvent) => {
+					$change: event => {
 						this.#customDisposition.countZ = Number((event.target as HTMLInputElement).value);
 						Tf2CharacterManager.refreshCustomDisposition(this.#customDisposition);
 					},

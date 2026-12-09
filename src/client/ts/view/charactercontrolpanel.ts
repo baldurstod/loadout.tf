@@ -1,4 +1,4 @@
-import { createElement, defineHarmonyRadio, HTMLHarmonySwitchElement } from 'harmony-ui';
+import { createElement, defineHarmonyRadio, HarmonySwitchChange, HTMLHarmonySwitchElement } from 'harmony-ui';
 import { Ragdoll, Tf2CharacterManager, Tf2LoadoutController } from 'loadout';
 import characterControlCSS from '../../css/charactercontrol.css';
 import { StaticPanel } from './staticpanel';
@@ -55,15 +55,15 @@ export class CharacterControlPanel extends StaticPanel {
 				createElement('button', { 'i18n': '#gold', value: 'gold' }),
 				createElement('button', { 'i18n': '#ice', value: 'ice' }),
 			],
-			$change: (event: CustomEvent) => {
+			$change: event => {
 				//OptionsManager.setItem('app.css.theme', (event).detail.value);
-				switch (event.detail.value) {
+				switch ((event as CustomEvent).detail.value) {
 					case 'none':
 						Tf2LoadoutController.dispatchEvent('setinvulnerable', { detail: false, });
 						Tf2LoadoutController.dispatchEvent('setragdoll', { detail: Ragdoll.None, });
 						break;
 					case 'invulnerable':
-						Tf2LoadoutController.dispatchEvent('setinvulnerable', { detail: event.detail.state, });
+						Tf2LoadoutController.dispatchEvent('setinvulnerable', { detail: (event as CustomEvent).detail.state, });
 						Tf2LoadoutController.dispatchEvent('setragdoll', { detail: Ragdoll.None, });
 						break;
 					case 'gold':
@@ -85,7 +85,7 @@ export class CharacterControlPanel extends StaticPanel {
 				attributes: {
 					state: 'true',
 				},
-				$change: (event: CustomEvent) => Tf2LoadoutController.dispatchEvent('setapplytoall', { detail: event.detail.state }),
+				$change: event => Tf2LoadoutController.dispatchEvent('setapplytoall', { detail: (event as CustomEvent<HarmonySwitchChange>).detail.state as boolean }),
 			}),
 		});
 	}

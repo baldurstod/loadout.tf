@@ -486,7 +486,7 @@ export class PrintfulPanel extends DynamicPanel {
 				}),
 				this.#htmlPlacements = createElement('harmony-radio', {
 					class: 'placements',
-					$change: (event: CustomEvent) => event.detail.state && this.#selectPlacement(event.detail.value)
+					$change: event => (event as CustomEvent).detail.state && this.#selectPlacement((event as CustomEvent).detail.value)
 				}),
 				htmlTemplate = createElement('div', {
 					class: 'printful-template-container',
@@ -553,7 +553,7 @@ export class PrintfulPanel extends DynamicPanel {
 
 								this.#htmlTechniques = createElement('harmony-radio', {
 									disabled: true,
-									$change: (event: CustomEvent) => event.detail.state && this.#selectTechnique(event.detail.value)
+									$change: event => (event as CustomEvent).detail.state && this.#selectTechnique((event as CustomEvent).detail.value)
 								}),
 							],
 						}),
@@ -826,7 +826,7 @@ export class PrintfulPanel extends DynamicPanel {
 								}),
 								*/
 							],
-							$change: (event: CustomEvent) => { if (event.detail.state) { this.#setPlacementSource(event.detail.value) } },
+							$change: event => { if ((event as CustomEvent).detail.state) { this.#setPlacementSource((event as CustomEvent).detail.value) } },
 						}),
 						this.#htmlTemplateCameraControls = createElement('div', {
 							class: 'printful-camera-controls-outer',
@@ -970,23 +970,23 @@ export class PrintfulPanel extends DynamicPanel {
 				this.#htmlManipulator = createElement('harmony-2d-manipulator', {
 					'resize-origin': 'center',
 					// eslint-disable-next-line @typescript-eslint/no-misused-promises
-					$change: async (event: CustomEvent<ManipulatorUpdatedEventData>) => {
+					$change: async event => {
 						//console.info(event.detail.width, event.detail.height);
 						const template = await GetMockupTemplate(this.#productPreset.productId, this.#productPreset.variantId, this.#productPreset.getTechnique(), this.#productPreset.getSelectedPlacement());
 						if (template) {
-							if (event.detail.type == ManipulatorUpdatedEventType.Rotation) {
-								this.#setTemplateRotation((event.detail.rotation));
+							if ((event as CustomEvent<ManipulatorUpdatedEventData>).detail.type == ManipulatorUpdatedEventType.Rotation) {
+								this.#setTemplateRotation(((event as CustomEvent<ManipulatorUpdatedEventData>).detail.rotation));
 							}
 
-							if (event.detail.type == ManipulatorUpdatedEventType.Size) {
-								this.#setTemplateWidth(event.detail.width / template.printAreaWidth);
-								this.#setTemplateHeight(event.detail.height / template.printAreaHeight);
+							if ((event as CustomEvent<ManipulatorUpdatedEventData>).detail.type == ManipulatorUpdatedEventType.Size) {
+								this.#setTemplateWidth((event as CustomEvent<ManipulatorUpdatedEventData>).detail.width / template.printAreaWidth);
+								this.#setTemplateHeight((event as CustomEvent<ManipulatorUpdatedEventData>).detail.height / template.printAreaHeight);
 							}
 
-							this.#setTemplateHorizontalOffset(((event.detail.position.x) - (template.printAreaLeft + template.printAreaWidth * 0.5)) / template.printAreaWidth);
-							this.#setTemplateVerticalOffset(((event.detail.position.y) - (template.printAreaTop + template.printAreaHeight * 0.5)) / template.printAreaHeight);
+							this.#setTemplateHorizontalOffset((((event as CustomEvent<ManipulatorUpdatedEventData>).detail.position.x) - (template.printAreaLeft + template.printAreaWidth * 0.5)) / template.printAreaWidth);
+							this.#setTemplateVerticalOffset((((event as CustomEvent<ManipulatorUpdatedEventData>).detail.position.y) - (template.printAreaTop + template.printAreaHeight * 0.5)) / template.printAreaHeight);
 							void this.#generateTemplates();
-							this.#updatePatternInputs(event.detail, template);
+							this.#updatePatternInputs((event as CustomEvent<ManipulatorUpdatedEventData>).detail, template);
 						}
 					},
 				}),
