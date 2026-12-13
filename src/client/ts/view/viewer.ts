@@ -541,6 +541,9 @@ export class Viewer {
 				}
 				this.#recordingCrop = !this.#recordingCrop;
 				break;
+			case 'cancel':
+				this.#cropPictureCancel();
+				break;
 		}
 	}
 
