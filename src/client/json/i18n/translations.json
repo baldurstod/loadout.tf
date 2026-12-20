@@ -246,7 +246,7 @@
 		"#get_assistance_on_steam",
 		"#get_assistance_on_discord",
 		"#world_position",
-		"#world_quaternion",
+		"#global_quaternion",
 		"#scale",
 		"#world_scale",
 		"#visible",

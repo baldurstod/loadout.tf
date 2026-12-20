@@ -1,5 +1,5 @@
 import { Repository } from 'harmony-3d';
-import { CameraType, KillstreakColor, Tf2Class, Tf2Effect, Tf2EffectTemplate, Tf2Item, Tf2ItemTemplate } from 'loadout';
+import { CameraType, ItemFilterAttribute, KillstreakColor, Tf2Class, Tf2Effect, Tf2EffectTemplate, Tf2Item, Tf2ItemTemplate } from 'loadout';
 import { BackgroundType, Panel } from './enums';
 
 export type ControllerEvent =
@@ -61,29 +61,6 @@ export type ShowBadge = {
 	level: number;
 }
 
-export enum ItemFilterAttribute {
-	Name,
-	Selected,
-	Workshop,
-	SfmWorkshop,
-	SfmUniverse,
-	SfmModel,
-	HideConflict,
-	TournamentMedals,
-	ShowMultiClass,
-	ShowOneClass,
-	ShowAllClass,
-	DoNotFilterPerClass,
-	Paintable,
-	Warpaintable,
-	Halloween,
-	DisplayMedals,
-	DisplayWeapons,
-	DisplayCosmetics,
-	DisplayTaunts,
-	Collection,
-}
-
 export type SetItemFilter = {
 	attribute: ItemFilterAttribute;
 	/*'name' | 'selected' | 'workshop' | 'hideConflict' | 'tournamentMedals' | 'showMultiClass' | 'showOneClass' | 'showAllClass' | 'doNotFilterPerClass'
@@ -106,7 +83,6 @@ export enum ProductFilterAttribute {
 }
 
 // Same as CustomEventInit with required detail
- 
 export interface ControllerEventInit<T = any> extends EventInit {
 	detail: T;
 }
