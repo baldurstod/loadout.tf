@@ -183,13 +183,15 @@ async function importCharacterLoadout(context: ImportContext, characterJSON: cha
 
 async function importItem1(context: ImportContext, character: Tf2Character, itemJSON: itemJSON): Promise<Tf2Item | null> {
 	let itemId = itemJSON.id;
+	/*
 	if (itemJSON.style) {
 		//TODO: remove
 		itemId += '~' + itemJSON.style;
 	}
+	*/
 	let itemTemplate = Tf2ItemManager.getItemTemplate(itemJSON.source ?? 'tf2', itemId, itemJSON.style ?? 0);
 	if (!itemTemplate) {
-		itemTemplate = Tf2ItemManager.getItemTemplate(itemJSON.source ?? 'tf2', 'w' + itemId, itemJSON.style ?? 0);
+		itemTemplate = Tf2ItemManager.getItemTemplate(itemJSON.source ?? 'tf2', itemId, itemJSON.style ?? 0);
 	}
 
 	if (!itemTemplate) {

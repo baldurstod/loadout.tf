@@ -2,7 +2,7 @@ import { Source1TextureManager, TextureManager } from 'harmony-3d';
 import { OptionsManager } from 'harmony-browser-utils';
 import { createElement, defineHarmonySwitch, HarmonySwitchChange, hide, HTMLHarmonySwitchElement, isVisible, show } from 'harmony-ui';
 import { fileToImage } from 'harmony-utils';
-import { STEAM_PROFILE_URL, Tf2CharacterManager, Tf2ItemTemplate, Tf2LoadoutController } from 'loadout';
+import { STEAM_PROFILE_URL, STEAM_WORKSHOP_URL, Tf2CharacterManager, Tf2ItemTemplate, Tf2LoadoutController } from 'loadout';
 import filterAllMotdPNG from '../../img/class_icon/filter_all_motd.png';
 import filterDemoMotdPNG from '../../img/class_icon/filter_demo_motd.png';
 import filterEngineerMotdPNG from '../../img/class_icon/filter_engineer_motd.png';
@@ -20,7 +20,7 @@ import paintcanPNG from '../../img/items/paintcan.png';
 import paintkitBundle03PNG from '../../img/items/paintkit_bundle_03.png';
 import viewmodeSpookyPNG from '../../img/items/viewmode_spooky.png';
 import viewmodeUnusualVtfPNG from '../../img/items/viewmode_unusual.vtf.png';
-import { inventoryPath, STEAM_WORKSHOP_URL } from '../constants';
+import { inventoryPath } from '../constants';
 import { Controller } from '../controller';
 
 const SELECTED_CLASS = 'item-manager-item-selected';
@@ -90,8 +90,8 @@ export class ItemManagerItem/*TODO: rename class*/ extends HTMLElement {
 			this.#createHTML();
 
 			if (this.#item.isWorkshop()) {
-				const id = (typeof this.#item.id == 'string') ? this.#item.id.substring(1)/*Remove leading w */ : this.#item.id;//TODO: remove this
-				this.#itemNameDiv!.innerHTML = '<a target=\'_blank\' href=\'' + STEAM_WORKSHOP_URL + id + '\' >' + this.#item.name + '</a>';
+				//const id = (typeof this.#item.id == 'string') ? this.#item.id.substring(1)/*Remove leading w */ : this.#item.id;//TODO: remove this
+				this.#itemNameDiv!.innerHTML = '<a target=\'_blank\' href=\'' + STEAM_WORKSHOP_URL + this.#item.id + '\' >' + this.#item.name + '</a>';
 				this.#itemNameDiv!.classList.add('workshop-item');
 			} else if (this.#item.isSfmWorkshop()) {
 				this.#itemNameDiv!.innerHTML = '<a target=\'_blank\' href=\'' + STEAM_WORKSHOP_URL + this.#item.id + '\' >' + this.#item.name + '</a>';
@@ -222,8 +222,7 @@ export class ItemManagerItem/*TODO: rename class*/ extends HTMLElement {
 
 		if (item.isWorkshop()) {
 			const detailWorkshopLink = createElement('a', { class: 'detail-wiki-link capitalize', i18n: '#workshop' }) as HTMLAnchorElement;
-			const id = (typeof item.id == 'string') ? item.id.substring(1)/*Remove leading w */ : item.id;//TODO: remove this
-			detailWorkshopLink.href = encodeURI(`${STEAM_WORKSHOP_URL}${id}`);
+			detailWorkshopLink.href = encodeURI(`${STEAM_WORKSHOP_URL}${item.id}`);
 			detailWorkshopLink.target = '_blank';
 			this.#detail!.append(detailWorkshopLink);
 

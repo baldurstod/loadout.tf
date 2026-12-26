@@ -15,8 +15,8 @@ export class Items { // TODO: this should be a static class?
 		return Tf2ItemManager.getItems();
 	}
 
-	getItemTemplate(source: Tf2ItemSource, id: string | number, style?: number): Tf2ItemTemplate | null {
-		return Tf2ItemManager.getItemTemplate(source, id, style);
+	getItemTemplate(source: Tf2ItemSource, id: Tf2ItemId, style?: number): Tf2ItemTemplate | null {
+		return Tf2ItemManager.getItemTemplate(source, id, style ?? 0);
 	}
 
 	getEffectTemplate(type: Tf2EffectType, id: number): Tf2EffectTemplate | null {

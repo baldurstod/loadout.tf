@@ -45,7 +45,6 @@ export const SHARE_LOADOUT_URL = 'https://share.loadout.tf/';
 export const WORKSHOP_UGC_URL = 'https://ugc.workshop.tf/';
 //export const WORKSHOP_UGC_IMG_PREFIX = 'https://images.steamusercontent.com/ugc/';
 export const SFM_WORKSHOP_UGC_URL = '__sfmEndpoint__/ugc/';
-export const STEAM_WORKSHOP_URL = 'http://steamcommunity.com/sharedfiles/filedetails/?id=';
 export const WORKSHOP_REPO = 'workshop_';
 
 //export const TESTING_LOADOUT_ID = 'yVNFJPRh2XXEoDV8';

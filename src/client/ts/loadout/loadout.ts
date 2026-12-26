@@ -1,6 +1,6 @@
 import { MergeRepository, Repositories, Source1ModelInstance } from 'harmony-3d';
-import { KillstreakColor, TF2_CASUAL_BADGE, Tf2CharacterManager, Tf2Class, Tf2Effect, Tf2EffectTemplate, Tf2Item, Tf2ItemTemplate } from 'loadout';
-import { SFM_WORKSHOP_UGC_URL, STEAM_WORKSHOP_URL, WORKSHOP_REPO } from '../constants';
+import { KillstreakColor, STEAM_WORKSHOP_URL, TF2_CASUAL_BADGE, Tf2CharacterManager, Tf2Class, Tf2Effect, Tf2EffectTemplate, Tf2Item, Tf2ItemTemplate } from 'loadout';
+import { SFM_WORKSHOP_UGC_URL, WORKSHOP_REPO } from '../constants';
 import { Controller, KillstreakClicked } from '../controller';
 import { addRepo } from '../fileimporter';
 import { SfmItemRepository } from '../repositories/sfmitemrepository';
@@ -9,7 +9,7 @@ import { addTF2Model, loadoutScene } from './scene';
 export class Loadout {
 	static #badgeModel: Source1ModelInstance | null = null;
 	static #items = new Map<string, Tf2Item>();
-	static #sfmRepos = new Map<string, SfmItemRepository>();
+	static #sfmRepos = new Map<number, SfmItemRepository>();
 	static #sfmMergeRepo = new MergeRepository('all_sfm');
 
 	static {
