@@ -90,7 +90,8 @@ export class ItemManagerItem/*TODO: rename class*/ extends HTMLElement {
 			this.#createHTML();
 
 			if (this.#item.isWorkshop()) {
-				this.#itemNameDiv!.innerHTML = '<a target=\'_blank\' href=\'' + STEAM_WORKSHOP_URL + this.#item.id.substring(1)/*Remove leading w*/ + '\' >' + this.#item.name + '</a>';
+				const id = (typeof this.#item.id == 'string') ? this.#item.id.substring(1)/*Remove leading w */ : this.#item.id;//TODO: remove this
+				this.#itemNameDiv!.innerHTML = '<a target=\'_blank\' href=\'' + STEAM_WORKSHOP_URL + id + '\' >' + this.#item.name + '</a>';
 				this.#itemNameDiv!.classList.add('workshop-item');
 			} else if (this.#item.isSfmWorkshop()) {
 				this.#itemNameDiv!.innerHTML = '<a target=\'_blank\' href=\'' + STEAM_WORKSHOP_URL + this.#item.id + '\' >' + this.#item.name + '</a>';
@@ -139,7 +140,7 @@ export class ItemManagerItem/*TODO: rename class*/ extends HTMLElement {
 		this.#detail!.style.left = '0px';
 		//this.#detail.style.right = 'unset';
 		const pinned = OptionsManager.getItem('app.items.pinned') as string[];
-		const index = pinned.indexOf(this.#item!.id);
+		const index = pinned.indexOf(String(this.#item!.id));
 		this.#htmlPinned!.state = (index != -1);
 
 		if (this.parentElement) {
@@ -221,7 +222,8 @@ export class ItemManagerItem/*TODO: rename class*/ extends HTMLElement {
 
 		if (item.isWorkshop()) {
 			const detailWorkshopLink = createElement('a', { class: 'detail-wiki-link capitalize', i18n: '#workshop' }) as HTMLAnchorElement;
-			detailWorkshopLink.href = encodeURI(`${STEAM_WORKSHOP_URL}${item.id.substring(1)/*Remove leading w*/}`);
+			const id = (typeof item.id == 'string') ? item.id.substring(1)/*Remove leading w */ : item.id;//TODO: remove this
+			detailWorkshopLink.href = encodeURI(`${STEAM_WORKSHOP_URL}${id}`);
 			detailWorkshopLink.target = '_blank';
 			this.#detail!.append(detailWorkshopLink);
 
@@ -256,7 +258,7 @@ export class ItemManagerItem/*TODO: rename class*/ extends HTMLElement {
 			this.#detail!.append(divStattrak);
 			//divStattrak.itemName = item;
 			divStattrak.addEventListener('input', event => {
-				const i = Tf2CharacterManager.getCurrentCharacter()?.getItemById(item.id);
+				const i = Tf2CharacterManager.getCurrentCharacter()?.getItemById(item.source, item.id, item.style);
 				if (i) {
 					void i.setKillCount(Number((event.target as HTMLInputElement).value));
 				}
@@ -339,7 +341,7 @@ export class ItemManagerItem/*TODO: rename class*/ extends HTMLElement {
 					title: '#festivizer',
 				},
 				$click: (event: Event) => {
-					const item = Tf2CharacterManager.getCurrentCharacter()?.getItemById(itemTemplate.id);
+					const item = Tf2CharacterManager.getCurrentCharacter()?.getItemById(itemTemplate.source, itemTemplate.id, itemTemplate.style);
 					if (item) {
 						void item.toggleFestivizer();
 					}
@@ -370,7 +372,7 @@ export class ItemManagerItem/*TODO: rename class*/ extends HTMLElement {
 					if (image) {
 						const { name: textureName, texture: texture } = Source1TextureManager.addInternalTexture('tf2'/*TODO: get repository from item*/);
 						await TextureManager.fillTextureWithImage(texture.getFrame(0)!, image);
-						Tf2CharacterManager.setCustomTexture(itemTemplate.id, textureName);
+						Tf2CharacterManager.setCustomTexture(itemTemplate.source, itemTemplate.id, itemTemplate.style, textureName);
 					}
 				}
 			}
@@ -404,7 +406,7 @@ export class ItemManagerItem/*TODO: rename class*/ extends HTMLElement {
 				parent: this,
 				src: mvmPowCritPNG,
 				$click: (event: Event) => {
-					const item = Tf2CharacterManager.getCurrentCharacter()?.getItemById(itemTemplate.id);
+					const item = Tf2CharacterManager.getCurrentCharacter()?.getItemById(itemTemplate.source, itemTemplate.id, itemTemplate.style);
 					if (item) {
 						item.critBoost();
 					}

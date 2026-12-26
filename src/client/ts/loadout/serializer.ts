@@ -1,5 +1,6 @@
 import { quat, vec3 } from 'gl-matrix';
-import { getKillstreakColor, KillstreakColor, npcToClass, Paints, Tf2Character, Tf2CharacterManager, Tf2Effect, Tf2EffectType, Tf2Item, Tf2ItemManager, Tf2Team } from 'loadout';
+import { Tf2ItemId } from 'harmony-tf2-utils';
+import { getKillstreakColor, KillstreakColor, npcToClass, Paints, Tf2Character, Tf2CharacterManager, Tf2Effect, Tf2EffectType, Tf2Item, Tf2ItemManager, Tf2ItemSource, Tf2Team } from 'loadout';
 import { Controller } from '../controller';
 import { loadoutScene } from './scene';
 
@@ -11,8 +12,9 @@ export const DEFAULT_SHEEN_ID = 0;
 export const NULL_VECTOR = vec3.create();
 
 export type itemJSON = {
-	id: string,
-	style?: string,
+	source?: Tf2ItemSource,//TODO: set non optionnal
+	id: Tf2ItemId,
+	style?: number,
 	is_workshop?: boolean,
 	paint_id?: number,
 	sheen_id?: number,
@@ -182,11 +184,12 @@ async function importCharacterLoadout(context: ImportContext, characterJSON: cha
 async function importItem1(context: ImportContext, character: Tf2Character, itemJSON: itemJSON): Promise<Tf2Item | null> {
 	let itemId = itemJSON.id;
 	if (itemJSON.style) {
+		//TODO: remove
 		itemId += '~' + itemJSON.style;
 	}
-	let itemTemplate = Tf2ItemManager.getItemTemplate(itemId);
+	let itemTemplate = Tf2ItemManager.getItemTemplate(itemJSON.source ?? 'tf2', itemId, itemJSON.style ?? 0);
 	if (!itemTemplate) {
-		itemTemplate = Tf2ItemManager.getItemTemplate('w' + itemId);
+		itemTemplate = Tf2ItemManager.getItemTemplate(itemJSON.source ?? 'tf2', 'w' + itemId, itemJSON.style ?? 0);
 	}
 
 	if (!itemTemplate) {
@@ -268,7 +271,7 @@ async function exportCharacterLoadout(character: Tf2Character): Promise<characte
 	const modelQuaternion = model?.getWorldOrientation();
 	const modelScale = model?.getWorldScale();
 
-	for (const [, item] of character.items) {
+	for (const [, , , item] of character.items) {
 		characterJSON.items!.push(exportItem(item));
 	}
 	for (const effect of character.effects) {
@@ -317,15 +320,15 @@ async function exportCharacterLoadout(character: Tf2Character): Promise<characte
 }
 
 function exportItem(item: Tf2Item): itemJSON {
-	const idStyle = item.id.split('~');
+	//const idStyle = item.id.split('~');
 
 	const paintId = item.getPaint() ?? Paints.None;
 	const sheenId = item.getSheen() ?? KillstreakColor.None;
 	const warpaintWear = item.getWarpaintWear();
 
 	return {
-		id: idStyle[0]!,
-		style: idStyle[1],
+		id: item.id,
+		style: item.style,
 		paint_id: paintId != Paints.None ? paintId : undefined,
 		sheen_id: sheenId != KillstreakColor.None ? sheenId : undefined,
 		kill_count: item.getKillCount() ?? undefined,

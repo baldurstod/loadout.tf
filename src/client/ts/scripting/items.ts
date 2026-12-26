@@ -1,7 +1,8 @@
-import { Map2 } from 'harmony-utils';
-import { Tf2Character, Tf2Effect, Tf2EffectTemplate, Tf2EffectType, Tf2ItemManager, Tf2ItemTemplate } from 'loadout';
+import { Tf2ItemId } from 'harmony-tf2-utils';
+import { Map3, Set3 } from 'harmony-utils';
+import { Tf2Character, Tf2Effect, Tf2EffectTemplate, Tf2EffectType, Tf2ItemManager, Tf2ItemSource, Tf2ItemTemplate } from 'loadout';
 
-export class Items {
+export class Items { // TODO: this should be a static class?
 	setCurrentCharacter(character: Tf2Character): void {
 		return Tf2ItemManager.setCurrentCharacter(character);
 	}
@@ -10,12 +11,12 @@ export class Items {
 		return Tf2ItemManager.setLang(lang);
 	}
 
-	getItems(): Map2<string, number, Tf2ItemTemplate> {
+	getItems(): Map3<string, Tf2ItemId, number, Tf2ItemTemplate> {
 		return Tf2ItemManager.getItems();
 	}
 
-	getItemTemplate(id: string | number, style?: number): Tf2ItemTemplate | null {
-		return Tf2ItemManager.getItemTemplate(id, style);
+	getItemTemplate(source: Tf2ItemSource, id: string | number, style?: number): Tf2ItemTemplate | null {
+		return Tf2ItemManager.getItemTemplate(source, id, style);
 	}
 
 	getEffectTemplate(type: Tf2EffectType, id: number): Tf2EffectTemplate | null {
@@ -30,11 +31,11 @@ export class Items {
 		return Tf2ItemManager.getEffectTemplateBySystem(system);
 	}
 
-	getFilteredItems(excluded: { e: number; }): [Map2<string, number, Tf2ItemTemplate>, Map2<string, number, Tf2ItemTemplate>] {
+	getFilteredItems(excluded: { e: number; }): [Map3<string, Tf2ItemId, number, Tf2ItemTemplate>, Map3<string, Tf2ItemId, number, Tf2ItemTemplate>] {
 		return Tf2ItemManager.getFilteredItems(excluded);
 	}
 
-	getSelectedItems(): Set<string> {
+	getSelectedItems(): Set3<Tf2ItemSource, Tf2ItemId, number> {
 		return Tf2ItemManager.getSelectedItems();
 	}
 
@@ -42,7 +43,7 @@ export class Items {
 		return Tf2ItemManager.getSelectedEffects();
 	}
 
-	getConflictingItems(): Set<string> {
+	getConflictingItems(): Set3<Tf2ItemSource, Tf2ItemId, number> {
 		return Tf2ItemManager.getConflictingItems();
 	}
 

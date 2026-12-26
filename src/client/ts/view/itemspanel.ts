@@ -1,7 +1,9 @@
 import { Repository } from 'harmony-3d';
 import { OptionsManager, OptionsManagerEvent, OptionsManagerEvents, OptionValue, ShortcutHandler } from 'harmony-browser-utils';
 import { sortAlphabeticalReverseSVG, sortAlphabeticalSVG } from 'harmony-svg';
+import { Tf2ItemId } from 'harmony-tf2-utils';
 import { createElement, defineHarmonyRadio, defineHarmonySwitch, defineHarmonyToggleButton, display, HarmonySwitchChange, hide, HTMLHarmonyRadioElement, HTMLHarmonySwitchElement, HTMLHarmonyToggleButtonElement, I18n, show, toggle } from 'harmony-ui';
+import { Map3 } from 'harmony-utils';
 import { ItemFilterAttribute, SortDirection, SortField, Tf2CharacterManager, Tf2Class, Tf2Item, Tf2ItemManager, Tf2ItemSortDirection, Tf2ItemSource, Tf2ItemTemplate, Tf2LoadoutController } from 'loadout';
 import itemCSS from '../../css/item.css';
 import itemPanelCSS from '../../css/itempanel.css';
@@ -39,7 +41,7 @@ export class ItemsPanel extends DynamicPanel {
 	#weaponEffectPanel = new WeaponEffectPanel();
 	#warpaintPanel = new WarpaintPanel();
 	#updatingPresets = false;
-	#htmlItems = new Map<string, ItemManagerItem>();
+	#htmlItems = new Map3<Tf2ItemSource, Tf2ItemId, number, ItemManagerItem>();
 	#htmlCollapsableFiltersContainer?: HTMLElement;
 	#htmlSortDirection?: HTMLHarmonyToggleButtonElement;
 	#htmlSource?: HTMLHarmonyRadioElement;
@@ -488,7 +490,7 @@ export class ItemsPanel extends DynamicPanel {
 		// Ensure html is initialized
 		this.getHTMLElement();
 		//this.#htmlItemsContainer!.replaceChildren();
-		for (const [, htmlItem] of this.#htmlItems) {
+		for (const [, , , htmlItem] of this.#htmlItems) {
 			hide(htmlItem);
 		}
 
@@ -503,8 +505,8 @@ export class ItemsPanel extends DynamicPanel {
 
 		let row = 0;
 		let column = 0;
-		for (const [id, style, item] of items) {
-			let htmlItem = this.#htmlItems.get(id);
+		for (const [source, id, style, item] of items) {
+			let htmlItem = this.#htmlItems.get(source, id, style);
 			if (htmlItem) {
 				//this.#htmlItemsContainer?.append(htmlItem);
 				show(htmlItem);
@@ -521,7 +523,7 @@ export class ItemsPanel extends DynamicPanel {
 					},
 				}) as ItemManagerItem;
 
-				this.#htmlItems.set(id, htmlItem);
+				this.#htmlItems.set(source, id, style, htmlItem);
 			}
 			htmlItem?.classList.remove('conflicting');
 
@@ -531,11 +533,11 @@ export class ItemsPanel extends DynamicPanel {
 			htmlItem.style.top = `${htmlItem.top}px`;
 			htmlItem.style.left = `${htmlItem.left}px`;
 
-			if (selectedItems.has(id)) {
+			if (selectedItems.has(source, id, style)) {
 				htmlItem?.classList.add('item-selected');
 			} else {
 				htmlItem?.classList.remove('item-selected');
-				if (conflictingItems.has(id, style)) {
+				if (conflictingItems.has(source, id, style)) {
 					htmlItem?.classList.add('conflicting');
 				}
 			}
@@ -572,8 +574,8 @@ export class ItemsPanel extends DynamicPanel {
 		const conflictingItems = Tf2ItemManager.getConflictingItems();
 
 		// Set conficting for the item list
-		for (const [id, htmlItem] of this.#htmlItems) {
-			if (conflictingItems.has(id)) {
+		for (const [source, id, style, htmlItem] of this.#htmlItems) {
+			if (conflictingItems.has(source, id, style)) {
 				htmlItem?.classList.add('item-interfere');
 			} else {
 				htmlItem?.classList.remove('item-interfere');
@@ -588,8 +590,8 @@ export class ItemsPanel extends DynamicPanel {
 
 		// Add active items icons
 		this.#htmlActiveItems?.replaceChildren();
-		for (const selectedItemId of selectedItems) {
-			const template = Tf2ItemManager.getItemTemplate(selectedItemId);
+		for (const [source, id, style] of selectedItems) {
+			const template = Tf2ItemManager.getItemTemplate(source, id, style);
 			if (template) {
 
 				const imageInventory = template.imageInventory;
@@ -609,7 +611,7 @@ export class ItemsPanel extends DynamicPanel {
 					$click: () => Controller.dispatchEvent('itemclicked', { detail: template }),
 				});
 
-				if (conflictingItems.has(selectedItemId)) {
+				if (conflictingItems.has(source, id, style)) {
 					htmlActiveItem?.classList.add('item-interfere');
 				} else {
 					htmlActiveItem?.classList.remove('item-interfere');
@@ -620,7 +622,7 @@ export class ItemsPanel extends DynamicPanel {
 	}
 
 	#handleItemAddedRemoved(item: Tf2Item, added: boolean): void {
-		const htmlItem = this.#htmlItems.get(item.id);
+		const htmlItem = this.#htmlItems.get(item.source, item.id, item.style);
 		if (added) {
 			htmlItem?.classList.add('item-selected');
 		} else {
@@ -644,7 +646,7 @@ export class ItemsPanel extends DynamicPanel {
 		if (!character) {
 			return;
 		}
-		const item = character.getItemById(template.id);
+		const item = character.getItemById(template.source, template.id, template.style);
 		if (item) {
 			this.#paintPanel.selectPaint(item);
 		}
@@ -655,7 +657,7 @@ export class ItemsPanel extends DynamicPanel {
 		if (!character) {
 			return;
 		}
-		const item = character.getItemById(template.id);
+		const item = character.getItemById(template.source, template.id, template.style);
 		if (item) {
 			this.#sheenPanel.selectSheen(item);
 		}
@@ -666,7 +668,7 @@ export class ItemsPanel extends DynamicPanel {
 		if (!character) {
 			return;
 		}
-		const item = character.getItemById(template.id);
+		const item = character.getItemById(template.source, template.id, template.style);
 		if (item) {
 			this.#weaponEffectPanel.selectEffect(item);
 		}
@@ -681,12 +683,12 @@ export class ItemsPanel extends DynamicPanel {
 
 		if (character.characterClass == Tf2Class.CompareWarpaints) {
 			const items: Tf2Item[] = [];
-			for (const [, item] of character.items) {
+			for (const [, , , item] of character.items) {
 				items.push(item);
 			}
 			this.#warpaintPanel.selectWarpaint(items);
 		} else {
-			const item = character.getItemById(template.id);
+			const item = character.getItemById(template.source, template.id, template.style);
 			if (item) {
 				this.#warpaintPanel.selectWarpaint([item]);
 			}
@@ -743,7 +745,7 @@ export class ItemsPanel extends DynamicPanel {
 	#handleItemsScroll(): void {
 		const scrollTop = this.#htmlItemsContainer!.scrollTop;
 
-		for (const [, item] of this.#htmlItems) {
+		for (const [, , , item] of this.#htmlItems) {
 			if (item.top + 200 > scrollTop && item.top < scrollTop + this.#htmlItemsContainer!.clientHeight) {
 				this.#htmlItemsContainer!.append(item);
 				item.hideDetail();

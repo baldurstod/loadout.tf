@@ -1,7 +1,7 @@
 import { saveFile } from 'harmony-browser-utils';
 import { closeSVG } from 'harmony-svg';
 import { createElement, defineHarmonyFileInput, hide, HTMLHarmonyFileInputElement } from 'harmony-ui';
-import { Tf2CharacterManager, Tf2ItemManager, Tf2LoadoutController } from 'loadout';
+import { Tf2CharacterManager, Tf2ItemManager, Tf2ItemSource, Tf2LoadoutController } from 'loadout';
 import presetsCSS from '../../css/presets.css';
 import { inventoryPath } from '../constants';
 import { Panel } from '../enums';
@@ -152,14 +152,16 @@ export class PresetsPanel extends DynamicPanel {
 
 				for (const presetItem of preset.items) {
 					let id = presetItem.id;
+					let source: Tf2ItemSource = 'tf2';
 					if (presetItem.isWorkshop) {
 						await Tf2ItemManager.initWorkshopItems();
-						id = 'w' + id;
+						//id = 'w' + id;
+						source = 'tf2workshop';
 					}
 					if (presetItem.isTournamentMedal) {
 						await Tf2ItemManager.initTournamentMedals();
 					}
-					const item = Tf2ItemManager.getItemTemplate(id);//this.#items.get(id);//ItemTemplates.get(presetItem.id);
+					const item = Tf2ItemManager.getItemTemplate(source, id, presetItem.style ?? 0);//this.#items.get(id);//ItemTemplates.get(presetItem.id);
 					if (!item) {
 						continue;
 					}

@@ -1,5 +1,6 @@
+import { Tf2ItemId } from 'harmony-tf2-utils';
 import { uint } from 'harmony-types';
-import { CharacterPosition, CharacterSlot, ClassAnimations, CustomDisposition, Tf2Character, Tf2CharacterManager, Tf2Class, Tf2Presets, Tf2Team } from 'loadout';
+import { CharacterPosition, CharacterSlot, ClassAnimations, CustomDisposition, Tf2Character, Tf2CharacterManager, Tf2Class, Tf2ItemSource, Tf2Presets, Tf2Team } from 'loadout';
 import { loadoutScene } from '../loadout/scene';
 
 export class Characters {
@@ -33,10 +34,9 @@ export class Characters {
 		return Tf2CharacterManager.getCurrentCharacter();
 	}
 
-	setCustomTexture(itemId: string, customTextureName: string): void {
-		return Tf2CharacterManager.setCustomTexture(itemId, customTextureName);
+	setCustomTexture(source: Tf2ItemSource, itemId: Tf2ItemId, style: number, customTextureName: string): void {
+		return Tf2CharacterManager.setCustomTexture(source, itemId, style, customTextureName);
 	}
-
 
 	useDisposition(name: string | number): void {
 		Tf2CharacterManager.useDisposition(name);
