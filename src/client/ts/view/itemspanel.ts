@@ -202,7 +202,7 @@ export class ItemsPanel extends DynamicPanel {
 						createElement('harmony-switch', {
 							class: 'large no-sfm-filter',
 							'data-i18n': '#show_selected_items_only',
-							$change: event => Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.Selected, value: (event.target as HTMLHarmonySwitchElement).state } }),
+							$change: event => Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.Selected, value: (event.target as HTMLHarmonySwitchElement).state as boolean } }),
 						}),
 						createElement('harmony-switch', {
 							attributes: {
@@ -217,7 +217,7 @@ export class ItemsPanel extends DynamicPanel {
 						htmlSwitchFilterPerClass = createElement('harmony-switch', {
 							class: 'large no-sfm-filter',
 							'data-i18n': '#dont_filter_per_class',
-							$change: event => Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.DoNotFilterPerClass, value: (event.target as HTMLHarmonySwitchElement).state } }),
+							$change: event => Tf2LoadoutController.dispatchEvent('setitemfilter', { detail: { attribute: ItemFilterAttribute.DoNotFilterPerClass, value: (event.target as HTMLHarmonySwitchElement).state as boolean } }),
 						}),
 						htmlShowHalloween = createElement('harmony-switch', {
 							attributes: {
