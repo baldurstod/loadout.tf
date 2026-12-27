@@ -155,7 +155,6 @@ export class PresetsPanel extends DynamicPanel {
 					let source: Tf2ItemSource = 'tf2';
 					if (presetItem.isWorkshop) {
 						await Tf2ItemManager.initWorkshopItems();
-						//id = 'w' + id;
 						source = 'tf2workshop';
 					}
 					if (presetItem.isTournamentMedal) {

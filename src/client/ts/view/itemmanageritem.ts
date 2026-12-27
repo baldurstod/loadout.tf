@@ -1,5 +1,6 @@
 import { Source1TextureManager, TextureManager } from 'harmony-3d';
 import { OptionsManager } from 'harmony-browser-utils';
+import { JSONObject } from 'harmony-types';
 import { createElement, defineHarmonySwitch, HarmonySwitchChange, hide, HTMLHarmonySwitchElement, isVisible, show } from 'harmony-ui';
 import { fileToImage } from 'harmony-utils';
 import { STEAM_PROFILE_URL, STEAM_WORKSHOP_URL, Tf2CharacterManager, Tf2ItemTemplate, Tf2LoadoutController } from 'loadout';
@@ -47,6 +48,7 @@ export class ItemManagerItem/*TODO: rename class*/ extends HTMLElement {
 	#itemNameDiv?: HTMLElement;
 	#itemIconDiv?: HTMLImageElement;
 	#detailTimeout?: ReturnType<typeof setTimeout>;
+	#hideDetailTimeout?: ReturnType<typeof setTimeout>;
 	#htmlPinned?: HTMLHarmonySwitchElement;
 	top = 0;
 	left = 0;
@@ -132,15 +134,18 @@ export class ItemManagerItem/*TODO: rename class*/ extends HTMLElement {
 		}
 		if (this.#item && this.#visible && !this.#detailInitialized) {
 			this.#detailInitialized = true;
-			this.#detail = createElement('div', { class: 'detail' });
+			this.#detail = createElement('div', {
+				class: 'detail',
+				$mouseover: () => clearTimeout(this.#hideDetailTimeout),
+			});
 			this.append(this.#detail);
 			this.#createDetail();
 		}
 		show(this.#detail);
 		this.#detail!.style.left = '0px';
 		//this.#detail.style.right = 'unset';
-		const pinned = OptionsManager.getItem('app.items.pinned') as string[];
-		const index = pinned.indexOf(String(this.#item!.id));
+		const pinned = OptionsManager.getItem('app.items.pinned') as JSONObject;
+		const index: number = (pinned[this.#item!.source] as number[] | undefined)?.indexOf(this.#item!.id) ?? -1;
 		this.#htmlPinned!.state = (index != -1);
 
 		if (this.parentElement) {
@@ -281,6 +286,12 @@ export class ItemManagerItem/*TODO: rename class*/ extends HTMLElement {
 
 	hideDetail(): void {
 		clearTimeout(this.#detailTimeout);
+		clearTimeout(this.#hideDetailTimeout);
+
+		this.#hideDetailTimeout = setTimeout(() => this.#hideDetail(), 200);
+	}
+
+	#hideDetail(): void {
 		if (this.#detail) {
 			hide(this.#detail);
 		}

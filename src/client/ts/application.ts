@@ -516,6 +516,24 @@ class Application {
 			}
 			OptionsManager.setItem('app.options.version', 2);
 		}
+
+		if (storedVersion <= 2) {
+			try {
+				let pinned = OptionsManager.getItem('app.items.pinned');
+				OptionsManager.setItem('app.items.pinned.backup', pinned);
+				if (pinned) {
+					const p: { 'tf2': number[] } = { 'tf2': [] };
+					for (const id of pinned as number[]) {
+						p.tf2.push(Number(id));
+					}
+					console.info(p);
+					OptionsManager.setItem('app.items.pinned', p);
+				}
+			} catch (e) {
+				console.error('Failed to convert option app.items.pinned', e);
+			}
+			OptionsManager.setItem('app.options.version', 3);
+		}
 	}
 
 	async #initShortcuts(): Promise<void> {

@@ -414,7 +414,7 @@
 		},
 		{
 			"name": "app.items.pinned",
-			"type": "array",
+			"type": "json",
 			"default": []
 		},
 		{
@@ -649,7 +649,7 @@
 		{
 			"name": "app.options.version",
 			"type": "integer",
-			"default": 1,
+			"default": 3,
 			"editable": false
 		},
 		{
