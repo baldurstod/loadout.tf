@@ -1,6 +1,6 @@
 import { Tf2ItemId } from 'harmony-tf2-utils';
 import { Map3, Set3 } from 'harmony-utils';
-import { Tf2Character, Tf2Effect, Tf2EffectTemplate, Tf2EffectType, Tf2ItemManager, Tf2ItemSource, Tf2ItemTemplate } from 'loadout';
+import { Tf2Character, Tf2Effect, Tf2EffectTemplate, Tf2EffectType, Tf2ItemFilter, Tf2ItemManager, Tf2ItemSource, Tf2ItemTemplate } from 'loadout';
 
 export class Items { // TODO: this should be a static class?
 	setCurrentCharacter(character: Tf2Character): void {
@@ -31,8 +31,8 @@ export class Items { // TODO: this should be a static class?
 		return Tf2ItemManager.getEffectTemplateBySystem(system);
 	}
 
-	getFilteredItems(excluded: { e: number; }): [Map3<string, Tf2ItemId, number, Tf2ItemTemplate>, Map3<string, Tf2ItemId, number, Tf2ItemTemplate>] {
-		return Tf2ItemManager.getFilteredItems(excluded);
+	getFilteredItems(filter?: Tf2ItemFilter): [Map3<string, Tf2ItemId, number, Tf2ItemTemplate>, Map3<string, Tf2ItemId, number, Tf2ItemTemplate>, number] {
+		return Tf2ItemManager.getFilteredItems(filter);
 	}
 
 	getSelectedItems(): Set3<Tf2ItemSource, Tf2ItemId, number> {

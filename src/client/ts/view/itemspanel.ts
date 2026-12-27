@@ -495,8 +495,7 @@ export class ItemsPanel extends DynamicPanel {
 		}
 
 		const selectedItems = Tf2ItemManager.getSelectedItems();
-		const excludedItems = { e: 0 };
-		const [items, conflictingItems] = Tf2ItemManager.getFilteredItems(excludedItems);
+		const [items, conflictingItems, excludedItems] = Tf2ItemManager.getFilteredItems();
 
 		const w = this.#htmlItemsContainer!.clientWidth;
 		const elementSize = OptionsManager.getItem('app.css.variables.item-manager-item-size') as number ?? 150;
@@ -555,7 +554,7 @@ export class ItemsPanel extends DynamicPanel {
 
 		this.#refreshActiveListAndConflicts();
 		this.#updateFilters();
-		this.#setFilteredItems(excludedItems.e);
+		this.#setFilteredItems(excludedItems);
 	}
 
 	#setItemFilter(filter: SetItemFilter): void {

@@ -526,7 +526,6 @@ class Application {
 					for (const id of pinned as number[]) {
 						p.tf2.push(Number(id));
 					}
-					console.info(p);
 					OptionsManager.setItem('app.items.pinned', p);
 				}
 			} catch (e) {
